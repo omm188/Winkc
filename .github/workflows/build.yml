@@ -1,4 +1,4 @@
-name: Build Workbench Studio
+name: Build Winkc
 
 on:
   push:
@@ -32,10 +32,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyinstaller pywebview Pillow pandas pypandoc_binary PyMuPDF pypdf cryptography pdf2docx openpyxl tabulate
 
-      - name: Build WorkbenchStudio.exe
+      - name: Build Winkc.exe
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed `
-            --name "WorkbenchStudio" `
+            --name "Winkc" `
             --icon icon.ico `
             --add-data "ui.html;." `
             --collect-all "pypandoc_binary" `
@@ -43,10 +43,11 @@ jobs:
             --collect-all "cryptography" `
             --collect-all "pdf2docx" `
             desktop_web.py
+          if (-not (Test-Path "dist\Winkc.exe")) { throw "dist\Winkc.exe not found" }
 
       - name: Upload unsigned artifact
         uses: actions/upload-artifact@v4
         with:
-          name: workbench-studio-unsigned
-          path: dist/WorkbenchStudio.exe
+          name: winkc-unsigned
+          path: dist/Winkc.exe
           if-no-files-found: error

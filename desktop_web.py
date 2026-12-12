@@ -410,7 +410,7 @@ if __name__ == "__main__":
     api = WorkbenchApi()
     html_file = get_resource_path("ui.html")
     window = webview.create_window(
-        "Workbench Studio",
+        "Winkc",
         url=html_file.as_uri(),
         js_api=api,
         width=1040,

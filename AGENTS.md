@@ -1,7 +1,7 @@
-# Project Rules & Architecture: Workbench Studio (`D:\universal-converter`)
+# Project Rules & Architecture: Winkc (`D:\universal-converter`)
 
 ## 1. Core Identity & Architecture
-* **App Name:** Workbench Studio (Zero-Storage Local File & PDF Utility)
+* **App Name:** Winkc (Zero-Storage Local File & PDF Utility)
 * **Stack:** Python + `pywebview` (Edge WebView2 desktop wrapper) + self-contained HTML/CSS/JS frontend (`ui.html`).
 * **Entry Point:** `D:\universal-converter\desktop_web.py`
 * **Frontend UI:** `D:\universal-converter\ui.html` (must remain 100% offline with zero external CDN links, fonts, or scripts).
@@ -13,7 +13,7 @@
 * **Virtual Environment:** Always use `D:\universal-converter\.venv\Scripts\python.exe` and `D:\universal-converter\.venv\Scripts\pip.exe`.
 * **Pip Cache:** When installing packages, always pass `--cache-dir "D:\universal-converter\.pip_cache"`.
 * **Build Paths:** PyInstaller outputs must always target:
-  * `--distpath "D:\universal-converter\release\dist"`
+  * `--distpath "D:\universal-converter\release\dist"` (producing `D:\universal-converter\release\dist\Winkc.exe`)
   * `--workpath "D:\universal-converter\release\build"`
   * `--specpath "D:\universal-converter\release"`
 
@@ -31,7 +31,7 @@
 ## 4. `pywebview` & Packaging Rules (Windows)
 * **Avoid COM Serialization Errors:** Inside `WorkbenchApi`, keep the `pywebview` window reference prefixed with an underscore (`self._window = window`). Never expose `self.window` publicly on `js_api` or `pywebview` will fail with a COM `AccessibilityObject` recursion error.
 * **PyInstaller Asset Resolution:** Always resolve bundled files via `get_resource_path("ui.html")` checking `sys._MEIPASS` so paths work in both dev mode and packaged builds.
-* **Bundled Dependencies:** Always include `--icon "D:\universal-converter\icon.ico"`, `--add-data "D:\universal-converter\ui.html;."`, `--collect-all "pypandoc_binary"`, `--collect-all "webview"`, `--collect-all "cryptography"`, and `--collect-all "pdf2docx"` when running PyInstaller.
+* **Bundled Dependencies:** Always include `--name "Winkc"`, `--icon "D:\universal-converter\icon.ico"`, `--add-data "D:\universal-converter\ui.html;."`, `--collect-all "pypandoc_binary"`, `--collect-all "webview"`, `--collect-all "cryptography"`, and `--collect-all "pdf2docx"` when running PyInstaller.
 
 ---
 
