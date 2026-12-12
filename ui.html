@@ -6,28 +6,32 @@
 <title>Winkc</title>
 <style>
   :root[data-theme="dark"] {
-    --bg-app: #0f1115;
-    --bg-sidebar: #14171d;
-    --bg-card: #181c23;
-    --bg-hover: #212630;
-    --border: #262c36;
-    --text-main: #f1f3f5;
-    --text-muted: #8b94a5;
+    --bg-app: #0c0e12;
+    --bg-nav: #11141a;
+    --bg-card: #161a22;
+    --bg-elevated: #1c212b;
+    --bg-hover: #212734;
+    --border: #262d3a;
+    --text-main: #f3f5f8;
+    --text-muted: #8c96a8;
     --accent: #ff5a36;
-    --accent-hover: #ff7050;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --accent-hover: #ff7252;
+    --success: #10b981;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
   }
   :root[data-theme="light"] {
     --bg-app: #f4f6f9;
-    --bg-sidebar: #ffffff;
+    --bg-nav: #ffffff;
     --bg-card: #ffffff;
-    --bg-hover: #f0f3f8;
-    --border: #e1e5ed;
+    --bg-elevated: #f8f9fc;
+    --bg-hover: #eef2f7;
+    --border: #dfe4ed;
     --text-main: #14171d;
-    --text-muted: #646e80;
+    --text-muted: #5d6778;
     --accent: #e04826;
     --accent-hover: #f25533;
-    --shadow: 0 10px 28px rgba(16, 24, 40, 0.06);
+    --success: #059669;
+    --shadow: 0 10px 26px rgba(16, 24, 40, 0.07);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,166 +41,207 @@
     color: var(--text-main);
     height: 100vh;
     display: flex;
+    flex-direction: column;
     overflow: hidden;
     user-select: none;
   }
 
-  /* Sidebar */
-  aside {
-    width: 230px;
-    background: var(--bg-sidebar);
-    border-right: 1px solid var(--border);
-    padding: 20px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .brand { padding: 0 10px 14px; }
-  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.6px; }
-  .brand span { font-size: 11px; color: var(--text-muted); }
-
-  .nav-section {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    color: var(--text-muted);
-    padding: 10px 10px 3px;
-  }
-  .nav-btn {
+  /* Top Navigation Bar */
+  .top-nav {
+    height: 56px;
+    flex-shrink: 0;
+    background: var(--bg-nav);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
     display: flex;
     align-items: center;
-    padding: 8px 12px;
+    justify-content: space-between;
+    gap: 14px;
+    z-index: 40;
+  }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .brand-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: none;
     border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 500;
+    color: var(--text-main);
     cursor: pointer;
-    text-align: left;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .brand-btn:hover { background: var(--bg-hover); }
+  .brand-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: #14171d;
+    border: 1px solid #262c36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+  }
+  .cat-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .cat-link {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
     transition: all 0.15s ease;
   }
-  .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
-  .nav-btn.active {
-    background: var(--bg-hover);
-    color: var(--text-main);
-    font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
+  .cat-link:hover { background: var(--bg-hover); color: var(--text-main); }
+  .cat-link.active { background: var(--bg-hover); color: var(--accent); font-weight: 600; }
 
-  .theme-toggle {
-    margin-top: auto;
-    padding: 9px 12px;
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input {
+    width: 190px;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 6px 46px 6px 10px;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s ease, width 0.15s ease;
+  }
+  .search-input:focus { border-color: var(--accent); width: 225px; }
+  .kbd-hint {
+    position: absolute;
+    right: 7px;
+    font-family: "Consolas", monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 4px;
+    pointer-events: none;
+  }
+  .offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .offline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .update-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease;
+    white-space: nowrap;
+    transition: all 0.15s ease;
   }
-  .theme-toggle:hover { background: var(--bg-hover); }
-
-  /* Main Area */
-  main {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  .update-btn:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .update-btn.has-update {
+    background: rgba(255, 90, 54, 0.14);
+    border-color: var(--accent);
+    color: var(--accent);
   }
-
-  .topbar, .actionbar {
-    background: var(--bg-card);
+  .update-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+  .ver-pill {
+    font-family: "Consolas", monospace;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--bg-app);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    display: flex;
+    color: var(--text-muted);
+  }
+  .update-btn.has-update .ver-pill {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Update Banner */
+  .update-banner {
+    display: none;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    box-shadow: var(--shadow);
+    padding: 9px 18px;
+    border-bottom: 1px solid var(--accent);
+    background: rgba(255, 90, 54, 0.11);
+    font-size: 12.5px;
+    flex-shrink: 0;
   }
-  .topbar h2 { font-size: 15px; font-weight: 600; }
-  .btn-group { display: flex; gap: 8px; }
+  .update-banner-text { display: flex; align-items: center; gap: 10px; font-weight: 500; }
 
+  /* Common Buttons & Inputs */
   .btn {
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
   }
   .btn:hover { background: var(--bg-hover); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary {
     background: var(--accent);
     border-color: var(--accent);
     color: #fff;
     font-weight: 600;
-    padding: 9px 18px;
+    padding: 8px 16px;
   }
   .btn-primary:hover { background: var(--accent-hover); }
-  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  /* Workspace Card */
-  .stage {
-    flex: 1;
-    min-height: 0;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition: border-color 0.2s ease;
-  }
-  .stage.drag-active { border-color: var(--accent); }
-
-  .dropzone {
-    flex: 1;
-    margin: 18px;
-    border: 1.5px dashed var(--border);
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .dropzone:hover, .stage.drag-active .dropzone {
-    border-color: var(--accent);
-    background: var(--bg-hover);
-  }
-  .dropzone svg { width: 36px; height: 36px; stroke: var(--accent); }
-  .dropzone p { font-size: 14px; font-weight: 600; }
-  .dropzone span { font-size: 12px; color: var(--text-muted); }
-
-  /* Queue Table */
-  .table-wrap { flex: 1; overflow-y: auto; display: none; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th {
-    text-align: left;
-    padding: 11px 16px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border);
-  }
-  td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
-  tr:hover td { background: var(--bg-hover); }
-
+  .btn-group { display: flex; align-items: center; gap: 8px; }
+  .mono { font-family: "Consolas", monospace; color: var(--text-muted); font-size: 12px; }
   .pill {
     display: inline-block;
     padding: 2px 8px;
@@ -207,54 +252,331 @@
     background: rgba(255, 90, 54, 0.14);
     color: var(--accent);
   }
-  .mono { font-family: "Consolas", monospace; color: var(--text-muted); font-size: 12px; }
-
-  /* Controls */
-  .controls { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
-  select, input {
+  select, input[type="text"], input[type="number"], input[type="password"] {
     background: var(--bg-app);
     border: 1px solid var(--border);
     color: var(--text-main);
-    padding: 7px 10px;
+    padding: 6px 10px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 12.5px;
     outline: none;
   }
   select:focus, input:focus { border-color: var(--accent); }
 
-  /* Toast Banner */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--bg-card);
-    border: 1px solid var(--accent);
-    color: var(--text-main);
-    padding: 11px 16px;
-    border-radius: 10px;
-    font-size: 13px;
-    box-shadow: var(--shadow);
-    transform: translateY(120%);
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.25s ease;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
-
-  .annot-file-badge {
-    max-width: 280px;
+  /* View Container & Smooth Section Switching */
+  .app-shell {
+    position: relative;
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 4px 8px;
+  }
+  .view-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .view-hidden {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .view-active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* Hub Grid View */
+  #hub-view {
+    overflow-y: auto;
+    padding: 26px 28px 32px;
+    gap: 20px;
+  }
+  .hub-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hub-hero h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+  .hub-hero p { font-size: 13.5px; color: var(--text-muted); margin-top: 5px; }
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-pill:hover { background: var(--bg-hover); color: var(--text-main); }
+  .filter-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 14px;
+  }
+  .tool-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    box-shadow: var(--shadow);
+  }
+  .tool-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--card-color, var(--accent));
+    background: var(--bg-elevated);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    background: color-mix(in srgb, var(--card-color, var(--accent)) 16%, transparent);
+    color: var(--card-color, var(--accent));
+    border: 1px solid color-mix(in srgb, var(--card-color, var(--accent)) 36%, transparent);
+  }
+  .card-cat {
+    font-family: "Consolas", monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+  }
+  .tool-card h3 { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
+  .tool-card p { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+  /* Workspace View */
+  #workspace-view {
+    padding: 14px 18px 18px;
+    gap: 12px;
+  }
+  .ws-header {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .ws-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ws-header h2 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ws-header-right { display: flex; align-items: center; gap: 8px; }
+
+  .workspace-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+    gap: 14px;
+  }
+  .ws-left, .ws-right {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+  .stage.drag-active { border-color: var(--accent); }
+  .dropzone {
+    flex: 1;
+    margin: 16px;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 18px;
+    text-align: center;
+  }
+  .dropzone:hover, .stage.drag-active .dropzone {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+  .dropzone svg { width: 34px; height: 34px; stroke: var(--accent); }
+  .dropzone p { font-size: 13.5px; font-weight: 600; }
+  .dropzone span { font-size: 11.5px; color: var(--text-muted); }
+
+  .table-wrap { flex: 1; overflow-y: auto; display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  tr.queue-row { cursor: pointer; }
+  tr.queue-row:hover td, tr.queue-row.selected td { background: var(--bg-hover); }
+
+  .actionbar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .controls { display: flex; align-items: center; gap: 8px; font-size: 12.5px; flex-wrap: wrap; }
+
+  /* Right Preview Panel */
+  .preview-panel {
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .preview-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-nav);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .preview-head-title { font-size: 13px; font-weight: 700; }
+  .delta-badge {
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    padding: 2px 8px;
     border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+  }
+  .delta-badge.saved {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--success);
+  }
+  .preview-toolbar {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .preview-stage {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: var(--bg-app);
+  }
+  .preview-empty {
+    margin: auto;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 24px;
+  }
+  #previewImg {
+    display: none;
+    max-width: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: var(--shadow);
+    transform-origin: top center;
+  }
+  #previewText {
+    display: none;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 11px;
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
+  .preview-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-nav);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  /* Visual PDF Annotator */
+  /* Visual PDF & TXT Annotator */
   .annotator-wrap {
     display: none;
     flex: 1;
@@ -266,63 +588,46 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 10px 14px;
+    gap: 8px;
+    padding: 9px 12px;
     border-bottom: 1px solid var(--border);
-    background: var(--bg-sidebar);
+    background: var(--bg-nav);
   }
-  .annot-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+  .annot-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .annot-file-badge {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 11px;
   }
   .tool-btn {
-    padding: 6px 10px;
+    padding: 5px 9px;
     border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
   }
   .tool-btn:hover { background: var(--bg-hover); color: var(--text-main); }
-  .tool-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    font-weight: 600;
-  }
-  .annot-label {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-  .color-input {
-    width: 30px;
-    height: 28px;
-    padding: 2px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .range-input {
-    width: 78px;
-    padding: 0;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-  .num-input {
-    width: 58px;
-    padding: 5px 7px;
-    font-size: 12px;
-  }
+  .tool-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .annot-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .color-input { width: 28px; height: 26px; padding: 2px; border-radius: 6px; cursor: pointer; }
+  .range-input { width: 70px; padding: 0; accent-color: var(--accent); cursor: pointer; }
+  .num-input { width: 54px; padding: 4px 6px; font-size: 12px; }
   .annot-viewport {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 18px;
+    padding: 14px;
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -336,18 +641,8 @@
     background: #ffffff;
     line-height: 0;
   }
-  #pdfBaseCanvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
-  }
-  #pdfOverlayCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
+  #pdfBaseCanvas { display: block; max-width: 100%; height: auto; }
+  #pdfOverlayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   .inline-editor-box {
     position: absolute;
     display: none;
@@ -368,11 +663,7 @@
     margin-bottom: 5px;
     white-space: nowrap;
   }
-  .inline-editor-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .inline-editor-row { display: flex; align-items: center; gap: 6px; }
   .inline-editor-input {
     flex: 1;
     min-width: 140px;
@@ -402,307 +693,711 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 20px;
+    padding: 16px;
     justify-content: center;
     align-items: stretch;
     background: var(--bg-app);
   }
   .txt-page-sheet {
     width: 100%;
-    max-width: 780px;
+    max-width: 740px;
     min-height: 100%;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    box-shadow: var(--shadow);
-    padding: 22px 26px;
+    padding: 18px 22px;
     display: flex;
     flex-direction: column;
   }
   #txtPageTextarea {
     flex: 1;
     width: 100%;
-    min-height: 360px;
+    min-height: 300px;
     resize: none;
     background: transparent;
     border: none;
     color: var(--text-main);
     font-family: "Consolas", "Segoe UI", monospace;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.6;
     outline: none;
     user-select: text;
   }
+
+  /* Toast & Spinner */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    color: var(--text-main);
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    box-shadow: var(--shadow);
+    transform: translateY(120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 60;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: winkcSpin 0.7s linear infinite;
+    vertical-align: -2px;
+  }
+  @keyframes winkcSpin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 
-<aside>
-  <div class="brand">
-    <h1>WINKC</h1>
-    <span>Zero-Storage Local Studio</span>
+<header class="top-nav">
+  <div class="nav-left">
+    <button class="brand-btn" id="brandHomeBtn" title="All Tools">
+      <span class="brand-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M5 3h9l5 5v13H5V3z" fill="#ff5a36"/>
+          <path d="M8 12h6m-2-2l2 2-2 2M16 17h-6m2-2l-2 2 2 2" stroke="#14171d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-title">WINKC</span>
+    </button>
+
+    <nav class="cat-links" id="topCatLinks">
+      <button class="cat-link active" data-cat="all">All Tools</button>
+      <button class="cat-link" data-cat="Organize">Organize</button>
+      <button class="cat-link" data-cat="Optimize">Optimize</button>
+      <button class="cat-link" data-cat="Convert">Convert</button>
+      <button class="cat-link" data-cat="Edit & Annotate">Edit &amp; Annotate</button>
+      <button class="cat-link" data-cat="Security">Security</button>
+    </nav>
   </div>
 
-  <div class="nav-section">CONVERSION</div>
-  <button class="nav-btn active" data-mode="convert">Universal Convert</button>
-
-  <div class="nav-section">PDF ORGANIZE & EDIT</div>
-  <button class="nav-btn" data-mode="merge">Merge PDFs</button>
-  <button class="nav-btn" data-mode="split">Split PDF</button>
-  <button class="nav-btn" data-mode="remove">Remove Pages</button>
-  <button class="nav-btn" data-mode="annotate">Annotate / Edit</button>
-  <button class="nav-btn" data-mode="rotate">Rotate PDF</button>
-  <button class="nav-btn" data-mode="compress">Compress PDF</button>
-
-  <div class="nav-section">PDF SECURITY</div>
-  <button class="nav-btn" data-mode="protect">Protect PDF</button>
-  <button class="nav-btn" data-mode="unlock">Unlock PDF</button>
-
-  <button class="theme-toggle" id="themeBtn">Switch to Light Theme</button>
-</aside>
-
-<main>
-  <div class="topbar">
-    <h2 id="modeTitle">Universal File Conversion (PDF, Word, Images, Data)</h2>
-    <div class="btn-group">
-      <button class="btn" id="addBtn">+ Select Files</button>
-      <button class="btn" id="clearBtn">Clear</button>
+  <div class="nav-right">
+    <div class="search-box">
+      <input type="text" class="search-input" id="toolSearchInput" placeholder="Search tools..." />
+      <span class="kbd-hint">Ctrl+K</span>
     </div>
+    <button class="btn" id="themeBtn" style="padding:5px 9px; font-size:12px;" title="Toggle Light/Dark Theme">Theme</button>
+    <span class="offline-badge" title="All processing runs locally in RAM — zero cloud uploads">
+      <span class="offline-dot"></span>Offline &amp; Local
+    </span>
+    <button class="update-btn" id="topUpdateBtn" type="button" title="Check and install latest GitHub release">
+      <span id="topUpdateLabel">&#8635; Update</span>
+      <span class="ver-pill" id="topVersionPill">v1.2.0</span>
+    </button>
   </div>
+</header>
 
-  <div class="stage" id="stage">
-    <div class="dropzone" id="dropzone">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-      <p>Drag & drop files here or click to browse</p>
-      <span>All files process in memory — zero data saved by this app</span>
-    </div>
+<div class="update-banner" id="updateBanner">
+  <div class="update-banner-text">
+    <span class="pill">UPDATE</span>
+    <span id="updateBannerMsg">A new version of Winkc is available!</span>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="bannerUpdateBtn" style="padding:6px 12px; font-size:12px;">Update &amp; Restart</button>
+    <button class="btn" id="bannerDismissBtn" style="padding:6px 10px; font-size:12px;">Dismiss</button>
+  </div>
+</div>
 
-    <div class="table-wrap" id="tableWrap">
-      <table>
-        <thead>
-          <tr>
-            <th>File Name</th>
-            <th>Format</th>
-            <th>Size</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="queueBody"></tbody>
-      </table>
-    </div>
-
-    <div class="annotator-wrap" id="annotatorWrap">
-      <div class="annot-toolbar">
-        <div class="annot-group">
-          <span class="mono annot-file-badge" id="annotFileBadge" title="">No file loaded</span>
-          <button class="btn" id="prevPageBtn">Prev</button>
-          <span class="mono" id="pageIndicator">Page 1 of 1</span>
-          <button class="btn" id="nextPageBtn">Next</button>
-        </div>
-
-        <div class="annot-group" id="pdfToolbarGroups" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; justify-content:space-between;">
-          <div class="annot-group" id="toolGroup">
-            <button class="tool-btn active" data-tool="draw">Freehand Draw (Pen)</button>
-            <button class="tool-btn" data-tool="text">Add Text</button>
-            <button class="tool-btn" data-tool="replace">Edit / Replace Text</button>
-          </div>
-
-          <div class="annot-group">
-            <span class="annot-label">Color</span>
-            <input type="color" class="color-input" id="annotColor" value="#ef4444" />
-            <span class="annot-label">Brush</span>
-            <input type="range" class="range-input" id="brushSize" min="1" max="8" value="3" />
-            <span class="mono" id="brushVal">3px</span>
-            <span class="annot-label">Font</span>
-            <select id="fontStyleSelect" class="num-input" style="width:94px;">
-              <option value="helv">Sans</option>
-              <option value="tiro">Serif</option>
-              <option value="cour">Mono</option>
-            </select>
-            <input type="number" class="num-input" id="fontSize" min="8" max="36" value="14" />
-            <span class="mono">pt</span>
-          </div>
-
-          <div class="annot-group">
-            <button class="btn" id="undoEditBtn">Undo Last</button>
-            <button class="btn" id="clearPageEditsBtn">Clear Page Edits</button>
-          </div>
-        </div>
-
-        <div class="annot-group" id="txtToolbarGroup" style="display:none;">
-          <button class="btn" id="addTxtPageBtn">+ Add New Page</button>
-          <span class="mono" id="txtLineCount"></span>
-        </div>
+<div class="app-shell">
+  <!-- HUB VIEW -->
+  <section class="view-panel view-active" id="hub-view">
+    <div class="hub-hero">
+      <div>
+        <h1>Every File &amp; PDF Tool. Zero Storage.</h1>
+        <p>Process PDFs, Word documents, images, spreadsheets, and text locally in memory—no cloud, no telemetry, no saved history.</p>
       </div>
+      <div class="filter-pills" id="hubFilterPills">
+        <button class="filter-pill active" data-cat="all">All</button>
+        <button class="filter-pill" data-cat="Organize">Organize</button>
+        <button class="filter-pill" data-cat="Optimize">Optimize</button>
+        <button class="filter-pill" data-cat="Convert">Convert</button>
+        <button class="filter-pill" data-cat="Edit & Annotate">Edit &amp; Annotate</button>
+        <button class="filter-pill" data-cat="Security">Security</button>
+      </div>
+    </div>
 
-      <div class="annot-viewport" id="annotViewport">
-        <div class="canvas-stage" id="canvasStage">
-          <canvas id="pdfBaseCanvas"></canvas>
-          <canvas id="pdfOverlayCanvas"></canvas>
-          <div class="inline-editor-box" id="inlineEditorBox">
-            <div class="inline-style-badge" id="inlineStyleBadge"></div>
-            <div class="inline-editor-row">
-              <input type="text" class="inline-editor-input" id="inlineTextInput" placeholder="Type text, press Enter..." />
-              <button type="button" class="inline-apply-btn" id="inlineApplyBtn">Apply</button>
+    <div class="hub-grid" id="hubGrid"></div>
+  </section>
+
+  <!-- WORKSPACE VIEW -->
+  <section class="view-panel view-hidden" id="workspace-view">
+    <div class="ws-header">
+      <div class="ws-header-left">
+        <button class="btn" id="backToHubBtn">&larr; All Tools</button>
+        <h2 id="wsToolTitle">Tool Workspace</h2>
+      </div>
+      <div class="ws-header-right">
+        <label class="mono" for="toolSwitcher">Switch tool:</label>
+        <select id="toolSwitcher"></select>
+        <button class="btn" id="addBtn">+ Select Files</button>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Input / Editor / Controls -->
+      <div class="ws-left">
+        <div class="stage" id="stage">
+          <div class="dropzone" id="dropzone">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p id="dropzonePrompt">Drag &amp; drop files here or click to browse</p>
+            <span>All files process locally in memory — zero data saved by Winkc</span>
+          </div>
+
+          <div class="table-wrap" id="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File Name</th>
+                  <th>Format</th>
+                  <th>Size</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+          </div>
+
+          <div class="annotator-wrap" id="annotatorWrap">
+            <div class="annot-toolbar">
+              <div class="annot-group">
+                <span class="mono annot-file-badge" id="annotFileBadge" title="">No file loaded</span>
+                <button class="btn" id="prevPageBtn">Prev</button>
+                <span class="mono" id="pageIndicator">Page 1 of 1</span>
+                <button class="btn" id="nextPageBtn">Next</button>
+              </div>
+
+              <div class="annot-group" id="pdfToolbarGroups" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; justify-content:space-between;">
+                <div class="annot-group" id="toolGroup">
+                  <button class="tool-btn active" data-tool="draw">Freehand Draw</button>
+                  <button class="tool-btn" data-tool="text">Add Text</button>
+                  <button class="tool-btn" data-tool="replace">Edit Text</button>
+                </div>
+
+                <div class="annot-group">
+                  <span class="annot-label">Color</span>
+                  <input type="color" class="color-input" id="annotColor" value="#ef4444" />
+                  <span class="annot-label">Brush</span>
+                  <input type="range" class="range-input" id="brushSize" min="1" max="8" value="3" />
+                  <span class="mono" id="brushVal">3px</span>
+                  <span class="annot-label">Font</span>
+                  <select id="fontStyleSelect" class="num-input" style="width:76px;">
+                    <option value="helv">Sans</option>
+                    <option value="tiro">Serif</option>
+                    <option value="cour">Mono</option>
+                  </select>
+                  <input type="number" class="num-input" id="fontSize" min="8" max="36" value="14" />
+                  <span class="mono">pt</span>
+                </div>
+
+                <div class="annot-group">
+                  <button class="btn" id="undoEditBtn">Undo</button>
+                  <button class="btn" id="clearPageEditsBtn">Clear Page</button>
+                </div>
+              </div>
+
+              <div class="annot-group" id="txtToolbarGroup" style="display:none;">
+                <button class="btn" id="addTxtPageBtn">+ Add Page</button>
+                <span class="mono" id="txtLineCount"></span>
+              </div>
+            </div>
+
+            <div class="annot-viewport" id="annotViewport">
+              <div class="canvas-stage" id="canvasStage">
+                <canvas id="pdfBaseCanvas"></canvas>
+                <canvas id="pdfOverlayCanvas"></canvas>
+                <div class="inline-editor-box" id="inlineEditorBox">
+                  <div class="inline-style-badge" id="inlineStyleBadge"></div>
+                  <div class="inline-editor-row">
+                    <input type="text" class="inline-editor-input" id="inlineTextInput" placeholder="Type text, press Enter..." />
+                    <button type="button" class="inline-apply-btn" id="inlineApplyBtn">Apply</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="txt-editor-wrap" id="txtEditorWrap">
+              <div class="txt-page-sheet">
+                <textarea id="txtPageTextarea" spellcheck="false" placeholder="Start typing text for this page..."></textarea>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="txt-editor-wrap" id="txtEditorWrap">
-        <div class="txt-page-sheet">
-          <textarea id="txtPageTextarea" spellcheck="false" placeholder="Start typing text for this page..."></textarea>
+        <div class="actionbar">
+          <div class="controls" id="controlsArea"></div>
+          <button class="btn btn-primary" id="runBtn">Export...</button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="actionbar">
-    <div class="controls" id="controlsArea"></div>
-    <button class="btn btn-primary" id="runBtn">Export Converted...</button>
-  </div>
-</main>
+      <!-- Right Column: Live Edited / Output File Preview -->
+      <aside class="ws-right">
+        <div class="preview-panel">
+          <div class="preview-head">
+            <span class="preview-head-title" id="previewPaneTitle">Preview Edited File</span>
+            <span class="delta-badge" id="previewSizeDelta">No file previewed</span>
+          </div>
+
+          <div class="preview-toolbar">
+            <div class="btn-group">
+              <button class="btn" id="pvPrevBtn" disabled>Prev</button>
+              <span class="mono" id="pvPageLabel">Page 0 of 0</span>
+              <button class="btn" id="pvNextBtn" disabled>Next</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn" id="zoomOutBtn" title="Zoom Out">-</button>
+              <span class="mono" id="zoomLevelLabel">100%</span>
+              <button class="btn" id="zoomInBtn" title="Zoom In">+</button>
+            </div>
+          </div>
+
+          <div class="preview-stage" id="livePreviewStage">
+            <div class="preview-empty" id="previewEmpty">
+              Select a file or run an operation to preview the result here.
+            </div>
+            <img id="previewImg" alt="File preview" />
+            <pre id="previewText"></pre>
+          </div>
+
+          <div class="preview-footer">
+            <span class="mono" id="pvFileName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</span>
+            <div class="btn-group">
+              <button class="btn" id="saveOutputAsBtn" disabled>Save Output As...</button>
+              <button class="btn" id="openOutputFileBtn" disabled>Open File</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  let currentMode = "convert";
-  let queue = [];
+  const TOOLS = [
+    { id: "merge",           name: "Merge PDF",                cat: "Organize",        color: "#ef4444", icon: "M+",  desc: "Combine multiple PDF files in order into one clean document.",                  btn: "Merge PDFs...",       filter: "pdf" },
+    { id: "split",           name: "Split PDF",                cat: "Organize",        color: "#f97316", icon: "S/",  desc: "Extract a custom page range or burst every page into separate PDFs.",          btn: "Split PDF...",        filter: "pdf" },
+    { id: "compress",        name: "Compress PDF",             cat: "Optimize",        color: "#10b981", icon: "C%",  desc: "Lossless stream deflation and garbage cleanup to shrink PDF size.",            btn: "Compress PDF...",     filter: "pdf" },
+    { id: "pdf2word",        name: "PDF to Word",              cat: "Convert",         color: "#3b82f6", icon: "W",   desc: "Convert PDF documents into editable Microsoft Word (.docx) files.",            btn: "Convert to Word...",  filter: "pdf" },
+    { id: "word2pdf",        name: "Word to PDF",              cat: "Convert",         color: "#6366f1", icon: "P",   desc: "Render Word (.docx) files cleanly into portable A4 PDF documents.",            btn: "Convert to PDF...",   filter: "word" },
+    { id: "pdf2img",         name: "PDF to Images",            cat: "Convert",         color: "#8b5cf6", icon: "IMG", desc: "Export PDF pages as crisp high-DPI PNG images.",                               btn: "Export PNG...",       filter: "pdf" },
+    { id: "img2pdf",         name: "Images to PDF",            cat: "Convert",         color: "#ec4899", icon: "I→P", desc: "Combine PNG, JPG, WebP, BMP, or TIFF images into one PDF.",                    btn: "Save PDF...",         filter: "image" },
+    { id: "rotate_organize", name: "Rotate & Organize",        cat: "Organize",        color: "#06b6d4", icon: "R↻",  desc: "Rotate PDF pages (90°/180°/270°) or remove unwanted pages.",                   btn: "Apply Changes...",    filter: "pdf" },
+    { id: "security",        name: "Protect / Unlock PDF",     cat: "Security",        color: "#eab308", icon: "🔒",  desc: "Encrypt PDFs with AES-256 passwords or unlock encrypted PDFs.",                btn: "Apply Security...",   filter: "pdf" },
+    { id: "annotate",        name: "Annotate / Edit (PDF & TXT)", cat: "Edit & Annotate", color: "#ff5a36", icon: "✎", desc: "Draw freehand ink, add text, font-matched PDF text edits, or paged TXT editing.", btn: "Save Edited PDF", filter: "annotate" },
+    { id: "convert",         name: "Universal Convert",        cat: "Convert",         color: "#64748b", icon: "⇄",   desc: "Convert images, CSV/XLSX/JSON/MD, eBooks, and audio/video via FFmpeg.",        btn: "Export Converted...", filter: "all" },
+  ];
 
-  // Visual PDF & TXT Annotator state
+  let activeCategory = "all";
+  let currentToolId = "merge";
+  let queue = [];
+  let selectedInputPath = "";
+
+  // Annotator state
   let annotPdfPath = "";
-  let annotFileKind = "pdf"; // "pdf" | "txt"
+  let annotFileKind = "pdf";
   let annotPageIndex = 0;
   let annotTotalPages = 1;
   let annotPreview = null;
   let annotTool = "draw";
   let toolColors = { draw: "#ef4444", text: "#000000", replace: "#000000" };
-  let annotEditsByFile = {}; // { [pdfPath]: { [pageIdx]: Array<edit> } }
-  let txtPagesByFile = {};   // { [txtPath]: Array<string> }
+  let annotEditsByFile = {};
+  let txtPagesByFile = {};
   let isDrawingStroke = false;
   let activeStrokePoints = [];
   let hoveredTextSpan = null;
-  let pendingInline = null; // { mode: "text"|"replace", ... }
+  let pendingInline = null;
 
-  const MODE_CONFIG = {
-    convert:  { title: "Universal File Conversion (PDF, Word, Images, Data)", btn: "Export Converted..." },
-    merge:    { title: "Merge PDF Documents",       btn: "Save Merged PDF..." },
-    split:    { title: "Split PDF Pages",           btn: "Export Split Pages..." },
-    remove:   { title: "Remove PDF Pages",          btn: "Export Trimmed PDF..." },
-    annotate: { title: "Annotate & Edit PDF / TXT", btn: "Save Edited PDF" },
-    rotate:   { title: "Rotate PDF Pages",          btn: "Export Rotated..." },
-    compress: { title: "Compress PDF Size",         btn: "Export Compressed..." },
-    protect:  { title: "Protect PDF (AES-256)",     btn: "Export Protected..." },
-    unlock:   { title: "Unlock Encrypted PDF",      btn: "Export Unlocked..." },
-  };
+  // Right preview pane state
+  let pvFilePath = "";
+  let pvIsOutput = false;
+  let pvPageIndex = 0;
+  let pvTotalPages = 0;
+  let pvZoom = 100;
+  let pvBaseWidth = 0;
+  let pvSourceBytes = 0;
+  let pvOutputBytes = 0;
+
+  // Updater state
+  let pendingUpdateUrl = "";
+  let latestRemoteVersion = "";
+  let updateAutoChecked = false;
 
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 3500);
+    setTimeout(() => t.classList.remove("show"), 3600);
   }
 
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return "";
+    let v = Number(bytes);
+    for (const u of ["B", "KB", "MB", "GB"]) {
+      if (v < 1024) return `${v.toFixed(u === "B" ? 0 : 1)} ${u}`;
+      v /= 1024;
+    }
+    return `${v.toFixed(1)} TB`;
+  }
+
+  function getToolDef(id) {
+    return TOOLS.find(t => t.id === id) || TOOLS[0];
+  }
+
+  /* ==================== HUB GRID & NAVIGATION ==================== */
+  function renderHub() {
+    const q = (document.getElementById("toolSearchInput").value || "").trim().toLowerCase();
+    const grid = document.getElementById("hubGrid");
+    const filtered = TOOLS.filter(t => {
+      const catOk = activeCategory === "all" || t.cat === activeCategory;
+      const qOk = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    grid.innerHTML = filtered.map(t => `
+      <button class="tool-card" style="--card-color:${t.color}" data-tool-id="${t.id}">
+        <div class="card-head">
+          <span class="card-icon">${t.icon}</span>
+          <span class="card-cat">${t.cat}</span>
+        </div>
+        <h3>${t.name}</h3>
+        <p>${t.desc}</p>
+      </button>
+    `).join("") || `<div class="preview-empty">No tools matched "${q}".</div>`;
+
+    grid.querySelectorAll(".tool-card").forEach(card => {
+      card.addEventListener("click", () => openToolWorkspace(card.dataset.toolId));
+    });
+  }
+
+  function setCategoryFilter(cat) {
+    activeCategory = cat;
+    document.querySelectorAll("#topCatLinks .cat-link").forEach(el => {
+      el.classList.toggle("active", el.dataset.cat === cat);
+    });
+    document.querySelectorAll("#hubFilterPills .filter-pill").forEach(el => {
+      el.classList.toggle("active", el.dataset.cat === cat);
+    });
+    showHubView();
+    renderHub();
+  }
+
+  function showHubView() {
+    document.getElementById("workspace-view").classList.remove("view-active");
+    document.getElementById("workspace-view").classList.add("view-hidden");
+    document.getElementById("hub-view").classList.remove("view-hidden");
+    document.getElementById("hub-view").classList.add("view-active");
+  }
+
+  function openToolWorkspace(toolId) {
+    currentToolId = toolId;
+    const def = getToolDef(toolId);
+    document.getElementById("wsToolTitle").textContent = def.name;
+    document.getElementById("toolSwitcher").value = toolId;
+    document.getElementById("addBtn").textContent = toolId === "annotate" ? "+ Select File" : "+ Select Files";
+    document.getElementById("dropzonePrompt").textContent =
+      toolId === "annotate"
+        ? "Drag & drop a PDF or TXT file here, or click to browse"
+        : "Drag & drop files here or click to browse";
+    document.getElementById("runBtn").textContent = def.btn;
+
+    document.getElementById("hub-view").classList.remove("view-active");
+    document.getElementById("hub-view").classList.add("view-hidden");
+    document.getElementById("workspace-view").classList.remove("view-hidden");
+    document.getElementById("workspace-view").classList.add("view-active");
+
+    renderQueue();
+  }
+
+  function initToolSwitcher() {
+    const sel = document.getElementById("toolSwitcher");
+    sel.innerHTML = TOOLS.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+    sel.addEventListener("change", (e) => openToolWorkspace(e.target.value));
+  }
+
+  /* ==================== RIGHT PREVIEW PANEL ==================== */
+  function resetPreviewPanel() {
+    pvFilePath = "";
+    pvIsOutput = false;
+    pvPageIndex = 0;
+    pvTotalPages = 0;
+    pvZoom = 100;
+    pvBaseWidth = 0;
+    pvSourceBytes = 0;
+    pvOutputBytes = 0;
+    document.getElementById("previewPaneTitle").textContent = "Preview Edited File";
+    document.getElementById("previewSizeDelta").textContent = "No file previewed";
+    document.getElementById("previewSizeDelta").classList.remove("saved");
+    document.getElementById("pvPageLabel").textContent = "Page 0 of 0";
+    document.getElementById("pvPrevBtn").disabled = true;
+    document.getElementById("pvNextBtn").disabled = true;
+    document.getElementById("zoomLevelLabel").textContent = "100%";
+    document.getElementById("previewImg").style.display = "none";
+    document.getElementById("previewText").style.display = "none";
+    document.getElementById("previewEmpty").style.display = "block";
+    document.getElementById("pvFileName").textContent = "—";
+    document.getElementById("saveOutputAsBtn").disabled = true;
+    document.getElementById("openOutputFileBtn").disabled = true;
+  }
+
+  function applyPreviewZoom() {
+    const img = document.getElementById("previewImg");
+    const txt = document.getElementById("previewText");
+    document.getElementById("zoomLevelLabel").textContent = `${pvZoom}%`;
+    if (img.style.display === "block" && pvBaseWidth > 0) {
+      const stageW = Math.max(240, document.getElementById("livePreviewStage").clientWidth - 32);
+      const fitScale = Math.min(1, stageW / pvBaseWidth);
+      img.style.width = `${Math.round(pvBaseWidth * fitScale * (pvZoom / 100))}px`;
+    }
+    if (txt.style.display === "block") {
+      txt.style.fontSize = `${(12 * (pvZoom / 100)).toFixed(1)}px`;
+    }
+  }
+
+  async function loadRightPreview(filePath, pageIndex = 0, isOutput = false, srcBytes = 0, outBytes = 0) {
+    if (!filePath) {
+      resetPreviewPanel();
+      return;
+    }
+    const res = await window.pywebview.api.preview_any_file(filePath, pageIndex);
+    if (!res || !res.ok) {
+      showToast((res && res.message) || "Preview unavailable.");
+      return;
+    }
+    pvFilePath = filePath;
+    pvIsOutput = isOutput;
+    pvPageIndex = res.page_index || 0;
+    pvTotalPages = res.total_pages || 1;
+    pvSourceBytes = srcBytes || pvSourceBytes;
+    pvOutputBytes = outBytes || res.size_bytes || 0;
+
+    document.getElementById("previewPaneTitle").textContent = isOutput ? "Preview Edited File" : "Input File Preview";
+    document.getElementById("pvPageLabel").textContent = `Page ${pvPageIndex + 1} of ${pvTotalPages}`;
+    document.getElementById("pvPrevBtn").disabled = pvPageIndex <= 0;
+    document.getElementById("pvNextBtn").disabled = pvPageIndex >= pvTotalPages - 1;
+    document.getElementById("pvFileName").textContent = res.name || filePath;
+    document.getElementById("saveOutputAsBtn").disabled = !isOutput;
+    document.getElementById("openOutputFileBtn").disabled = false;
+
+    const deltaEl = document.getElementById("previewSizeDelta");
+    if (isOutput && pvSourceBytes > 0 && pvOutputBytes > 0) {
+      const pct = Math.round((1 - pvOutputBytes / pvSourceBytes) * 100);
+      const sign = pct > 0 ? `-${pct}%` : (pct < 0 ? `+${Math.abs(pct)}%` : "0%");
+      deltaEl.textContent = `${formatBytes(pvSourceBytes)} → ${formatBytes(pvOutputBytes)} (${sign})`;
+      deltaEl.classList.toggle("saved", pct > 0);
+    } else {
+      deltaEl.textContent = res.size_human || formatBytes(res.size_bytes);
+      deltaEl.classList.remove("saved");
+    }
+
+    const empty = document.getElementById("previewEmpty");
+    const img = document.getElementById("previewImg");
+    const txt = document.getElementById("previewText");
+    empty.style.display = "none";
+
+    if (res.kind === "image") {
+      txt.style.display = "none";
+      pvBaseWidth = res.width || 600;
+      img.onload = () => applyPreviewZoom();
+      img.src = `data:image/png;base64,${res.image_b64}`;
+      img.style.display = "block";
+    } else {
+      img.style.display = "none";
+      pvBaseWidth = 0;
+      txt.textContent = res.text || "";
+      txt.style.display = "block";
+      applyPreviewZoom();
+    }
+  }
+
+  /* ==================== QUEUE & TOOL CONTROLS ==================== */
+  function getRelevantQueue() {
+    const def = getToolDef(currentToolId);
+    if (def.filter === "pdf") return queue.filter(q => q.ext === "PDF");
+    if (def.filter === "word") return queue.filter(q => q.ext === "DOCX");
+    if (def.filter === "image") return queue.filter(q => ["PNG", "JPG", "JPEG", "WEBP", "BMP", "ICO", "TIFF"].includes(q.ext));
+    if (def.filter === "annotate") return queue.filter(q => q.ext === "PDF" || q.ext === "TXT");
+    return queue;
+  }
+
+  function renderControls() {
+    const area = document.getElementById("controlsArea");
+    const relevant = getRelevantQueue();
+    if (currentToolId === "convert") {
+      const targets = relevant.length ? relevant[0].targets : [];
+      const opts = targets.map(t => `<option value="${t}">${t.toUpperCase()}</option>`).join("");
+      area.innerHTML = `<label>Target:</label><select id="targetExt">${opts || "<option value=''>Add a file first</option>"}</select>`;
+    } else if (currentToolId === "merge") {
+      area.innerHTML = `<span class="mono">Merges queued PDFs in order into one PDF.</span>`;
+    } else if (currentToolId === "split") {
+      area.innerHTML = `<label>Range:</label><input type="text" id="pageRange" placeholder="e.g. 1-3 (blank = all)" style="width:165px;" />`;
+    } else if (currentToolId === "compress") {
+      area.innerHTML = `<span class="mono">Lossless PyMuPDF stream deflation in memory.</span>`;
+    } else if (currentToolId === "pdf2word") {
+      area.innerHTML = `<span class="mono">Converts queued PDFs to editable .docx files.</span>`;
+    } else if (currentToolId === "word2pdf") {
+      area.innerHTML = `<span class="mono">Renders .docx files cleanly to A4 PDF.</span>`;
+    } else if (currentToolId === "pdf2img") {
+      area.innerHTML = `<span class="mono">Renders PDF pages at 200 DPI PNG.</span>`;
+    } else if (currentToolId === "img2pdf") {
+      area.innerHTML = `<span class="mono">Packs queued images into a single PDF.</span>`;
+    } else if (currentToolId === "rotate_organize") {
+      area.innerHTML = `
+        <label>Action:</label>
+        <select id="orgAction">
+          <option value="rotate">Rotate Pages</option>
+          <option value="remove">Remove Pages</option>
+        </select>
+        <select id="rotAngle">
+          <option value="90">90° CW</option>
+          <option value="180">180°</option>
+          <option value="270">90° CCW</option>
+        </select>
+        <input type="text" id="removePages" placeholder="Pages e.g. 2, 4-6" style="display:none; width:145px;" />
+      `;
+      document.getElementById("orgAction").addEventListener("change", (e) => {
+        const isRem = e.target.value === "remove";
+        document.getElementById("rotAngle").style.display = isRem ? "none" : "inline-block";
+        document.getElementById("removePages").style.display = isRem ? "inline-block" : "none";
+      });
+    } else if (currentToolId === "security") {
+      area.innerHTML = `
+        <select id="secAction">
+          <option value="protect">Protect (AES-256)</option>
+          <option value="unlock">Unlock PDF</option>
+        </select>
+        <input id="pdfPwd" type="password" placeholder="Enter password..." style="width:160px;" />
+      `;
+    } else if (currentToolId === "annotate") {
+      if (!relevant.length) {
+        area.innerHTML = `<span class="mono">Select or drop a PDF or TXT file to annotate or edit.</span>`;
+        document.getElementById("runBtn").textContent = "Save Edited PDF";
+      } else {
+        const opts = relevant.map(p => `<option value="${p.path}" ${p.path === annotPdfPath ? "selected" : ""}>${p.name}</option>`).join("");
+        const summaryTxt = annotFileKind === "txt"
+          ? `${(txtPagesByFile[annotPdfPath] || [""]).length} page(s)`
+          : `${countTotalEdits(annotPdfPath)} edit(s) staged`;
+        document.getElementById("runBtn").textContent = annotFileKind === "txt" ? "Save Edited TXT" : "Save Edited PDF";
+        area.innerHTML = `
+          <label>File:</label>
+          <select id="annotPdfSelect">${opts}</select>
+          <span class="mono" id="annotSummary">${summaryTxt}</span>
+        `;
+        document.getElementById("annotPdfSelect").addEventListener("change", (e) => {
+          openAnnotateFile(e.target.value);
+        });
+      }
+    }
+  }
+
+  function renderQueue() {
+    const dz = document.getElementById("dropzone");
+    const tw = document.getElementById("tableWrap");
+    const aw = document.getElementById("annotatorWrap");
+    const tbody = document.getElementById("queueBody");
+    const relevant = getRelevantQueue();
+
+    if (currentToolId === "annotate") {
+      tw.style.display = "none";
+      if (!relevant.length) {
+        dz.style.display = "flex";
+        aw.style.display = "none";
+        annotPdfPath = "";
+        annotPreview = null;
+        updateAnnotFileBadge("");
+      } else {
+        dz.style.display = "none";
+        aw.style.display = "flex";
+        if (!annotPdfPath || !relevant.some(p => p.path === annotPdfPath)) {
+          openAnnotateFile(relevant[0].path);
+        } else {
+          const item = relevant.find(p => p.path === annotPdfPath);
+          if (item && item.ext === "TXT") {
+            setAnnotatorSubmode("txt");
+            renderTxtPage();
+          } else if (!annotPreview) {
+            loadAnnotatorPage(annotPageIndex);
+          } else {
+            setAnnotatorSubmode("pdf");
+          }
+        }
+      }
+      renderControls();
+      return;
+    }
+
+    aw.style.display = "none";
+    if (!relevant.length) {
+      dz.style.display = "flex";
+      tw.style.display = "none";
+      tbody.innerHTML = "";
+      selectedInputPath = "";
+      if (!pvIsOutput) resetPreviewPanel();
+    } else {
+      dz.style.display = "none";
+      tw.style.display = "block";
+      if (!selectedInputPath || !relevant.some(f => f.path === selectedInputPath)) {
+        selectedInputPath = relevant[0].path;
+        if (!pvIsOutput) loadRightPreview(selectedInputPath, 0, false);
+      }
+      tbody.innerHTML = relevant.map(f => `
+        <tr class="queue-row ${f.path === selectedInputPath ? "selected" : ""}" data-path="${f.path}">
+          <td>${f.name}</td>
+          <td><span class="pill">${f.ext}</span></td>
+          <td class="mono">${f.size}</td>
+          <td class="mono">${f.status || "Queued"}</td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll(".queue-row").forEach(row => {
+        row.addEventListener("click", () => {
+          selectedInputPath = row.dataset.path;
+          pvIsOutput = false;
+          loadRightPreview(selectedInputPath, 0, false);
+          renderQueue();
+        });
+      });
+    }
+    renderControls();
+  }
+
+  /* ==================== ANNOTATOR (PDF & TXT) ==================== */
   function getFileEditsMap(pdfPath) {
     if (!annotEditsByFile[pdfPath]) annotEditsByFile[pdfPath] = {};
     return annotEditsByFile[pdfPath];
   }
-
   function getCurrentPageEdits() {
     if (!annotPdfPath) return [];
     const map = getFileEditsMap(annotPdfPath);
     if (!map[annotPageIndex]) map[annotPageIndex] = [];
     return map[annotPageIndex];
   }
-
   function countTotalEdits(pdfPath) {
     const map = annotEditsByFile[pdfPath] || {};
     let total = 0;
     for (const k of Object.keys(map)) total += (map[k] || []).length;
     return total;
   }
-
-  function renderControls() {
-    const area = document.getElementById("controlsArea");
-    if (currentMode === "convert") {
-      const targets = queue.length ? queue[0].targets : [];
-      const opts = targets.map(t => `<option value="${t}">${t.toUpperCase()}</option>`).join("");
-      area.innerHTML = `<label>Target Format:</label><select id="targetExt">${opts || "<option value=''>Add a file first</option>"}</select>`;
-    } else if (currentMode === "merge") {
-      area.innerHTML = `<span style="color:var(--text-muted)">Combines queued PDFs in order into a single file.</span>`;
-    } else if (currentMode === "split") {
-      area.innerHTML = `<label>Page Range:</label><input id="pageRange" placeholder="e.g. 1-3 (blank = all)" />`;
-    } else if (currentMode === "remove") {
-      area.innerHTML = `<label>Pages to Delete:</label><input id="removePages" placeholder="e.g. 2, 4-6" style="width:170px" />`;
-    } else if (currentMode === "annotate") {
-      const editable = queue.filter(q => q.ext === "PDF" || q.ext === "TXT");
-      if (!editable.length) {
-        area.innerHTML = `<span style="color:var(--text-muted)">Select or drop a PDF or TXT file to preview, annotate, or edit pages.</span>`;
-        document.getElementById("runBtn").textContent = "Save Edited PDF";
-      } else {
-        const opts = editable.map(p => `<option value="${p.path}" ${p.path === annotPdfPath ? "selected" : ""}>${p.name}</option>`).join("");
-        if (annotFileKind === "txt") {
-          const pages = txtPagesByFile[annotPdfPath] || [""];
-          document.getElementById("runBtn").textContent = "Save Edited TXT";
-          area.innerHTML = `
-            <label>File:</label>
-            <select id="annotPdfSelect">${opts}</select>
-            <span class="mono" id="annotSummary">${pages.length} page${pages.length === 1 ? "" : "s"}</span>
-          `;
-        } else {
-          const totalEdits = countTotalEdits(annotPdfPath);
-          document.getElementById("runBtn").textContent = "Save Edited PDF";
-          area.innerHTML = `
-            <label>File:</label>
-            <select id="annotPdfSelect">${opts}</select>
-            <span class="mono" id="annotSummary">${totalEdits} edit${totalEdits === 1 ? "" : "s"} staged</span>
-          `;
-        }
-        document.getElementById("annotPdfSelect").addEventListener("change", (e) => {
-          annotPdfPath = e.target.value;
-          annotPageIndex = 0;
-          const item = queue.find(q => q.path === annotPdfPath);
-          if (item && item.ext === "TXT") loadTxtDocument(annotPdfPath);
-          else loadAnnotatorPage(0);
-        });
-      }
-    } else if (currentMode === "rotate") {
-      area.innerHTML = `<label>Angle:</label><select id="rotAngle"><option value="90">90° Clockwise</option><option value="180">180°</option><option value="270">90° Counter-Clockwise</option></select>`;
-    } else if (currentMode === "compress") {
-      area.innerHTML = `<span style="color:var(--text-muted)">Lossless stream deflation in memory.</span>`;
-    } else if (currentMode === "protect" || currentMode === "unlock") {
-      area.innerHTML = `<label>Password:</label><input id="pdfPwd" type="password" placeholder="Enter password..." />`;
-    }
-  }
-
-  function closeInlineEditor() {
-    pendingInline = null;
-    const box = document.getElementById("inlineEditorBox");
-    const badge = document.getElementById("inlineStyleBadge");
-    const inp = document.getElementById("inlineTextInput");
-    box.style.display = "none";
-    badge.style.display = "none";
-    badge.textContent = "";
-    inp.value = "";
-  }
-
   function updateAnnotFileBadge(filePath) {
     const badge = document.getElementById("annotFileBadge");
     if (!badge) return;
-    if (!filePath) {
-      badge.textContent = "No file loaded";
-      badge.title = "";
-      return;
-    }
-    const name = filePath.split(/[/\\]/).pop() || filePath;
-    badge.textContent = name;
+    if (!filePath) { badge.textContent = "No file loaded"; badge.title = ""; return; }
+    badge.textContent = filePath.split(/[/\\]/).pop() || filePath;
     badge.title = filePath;
   }
-
   function setAnnotatorSubmode(kind) {
     annotFileKind = kind;
     const isTxt = kind === "txt";
@@ -712,7 +1407,12 @@
     document.getElementById("txtEditorWrap").style.display = isTxt ? "flex" : "none";
     document.getElementById("runBtn").textContent = isTxt ? "Save Edited TXT" : "Save Edited PDF";
   }
-
+  function closeInlineEditor() {
+    pendingInline = null;
+    document.getElementById("inlineEditorBox").style.display = "none";
+    document.getElementById("inlineStyleBadge").style.display = "none";
+    document.getElementById("inlineTextInput").value = "";
+  }
   function renderTxtPage() {
     const pages = txtPagesByFile[annotPdfPath] || [""];
     annotTotalPages = pages.length;
@@ -725,9 +1425,8 @@
     document.getElementById("nextPageBtn").disabled = annotPageIndex >= annotTotalPages - 1;
     document.getElementById("txtLineCount").textContent = `${lineCount} line${lineCount === 1 ? "" : "s"}`;
     const summary = document.getElementById("annotSummary");
-    if (summary) summary.textContent = `${annotTotalPages} page${annotTotalPages === 1 ? "" : "s"}`;
+    if (summary) summary.textContent = `${annotTotalPages} page(s)`;
   }
-
   async function openAnnotateFile(filePath) {
     if (!filePath) return;
     annotPdfPath = filePath;
@@ -741,27 +1440,22 @@
     } else {
       await loadAnnotatorPage(0);
     }
+    if (!pvIsOutput) loadRightPreview(filePath, 0, false);
     renderControls();
   }
-
   async function loadTxtDocument(txtPath) {
-    if (!txtPath) return;
     closeInlineEditor();
     setAnnotatorSubmode("txt");
     updateAnnotFileBadge(txtPath);
     if (!txtPagesByFile[txtPath]) {
       const res = await window.pywebview.api.load_txt_pages(txtPath, 45);
-      if (!res || !res.ok) {
-        showToast((res && res.message) || "Failed to load TXT file.");
-        return;
-      }
+      if (!res || !res.ok) return showToast((res && res.message) || "Failed to load TXT.");
       txtPagesByFile[txtPath] = res.pages && res.pages.length ? res.pages : [""];
     }
     annotPageIndex = 0;
     renderTxtPage();
     renderControls();
   }
-
   async function loadAnnotatorPage(pageIndex) {
     if (!annotPdfPath) return;
     closeInlineEditor();
@@ -769,25 +1463,19 @@
     updateAnnotFileBadge(annotPdfPath);
     hoveredTextSpan = null;
     const res = await window.pywebview.api.get_pdf_page_preview(annotPdfPath, pageIndex);
-    if (!res || !res.ok) {
-      showToast((res && res.message) || "Failed to load PDF preview.");
-      return;
-    }
+    if (!res || !res.ok) return showToast((res && res.message) || "Failed to load PDF preview.");
     annotPreview = res;
     annotPageIndex = res.page_index;
     annotTotalPages = res.total_pages;
-
     document.getElementById("pageIndicator").textContent = `Page ${annotPageIndex + 1} of ${annotTotalPages}`;
     document.getElementById("prevPageBtn").disabled = annotPageIndex <= 0;
     document.getElementById("nextPageBtn").disabled = annotPageIndex >= annotTotalPages - 1;
-
     const baseCanvas = document.getElementById("pdfBaseCanvas");
     const overlayCanvas = document.getElementById("pdfOverlayCanvas");
     baseCanvas.width = res.width;
     baseCanvas.height = res.height;
     overlayCanvas.width = res.width;
     overlayCanvas.height = res.height;
-
     const img = new Image();
     img.onload = () => {
       const ctx = baseCanvas.getContext("2d");
@@ -804,14 +1492,10 @@
     const isItalic = (fl & 2) !== 0 || f.includes("italic") || f.includes("oblique") || f.includes("it");
     const isBold = (fl & 16) !== 0 || f.includes("bold") || f.includes("black") || f.includes("heavy") || f.includes("bo");
     let family = "Helvetica, Arial, sans-serif";
-    if (f.includes("cour") || f.includes("mono") || f.includes("consolas")) {
-      family = '"Courier New", Consolas, monospace';
-    } else if (f.includes("times") || f.includes("tiro") || f.includes("tibo") || f.includes("tiit") || f.includes("tibi") || f.includes("serif") || f.includes("georgia") || f.includes("garamond")) {
-      family = 'Georgia, "Times New Roman", serif';
-    }
+    if (f.includes("cour") || f.includes("mono") || f.includes("consolas")) family = '"Courier New", Consolas, monospace';
+    else if (f.includes("times") || f.includes("tiro") || f.includes("tibo") || f.includes("tiit") || f.includes("tibi") || f.includes("serif") || f.includes("georgia") || f.includes("garamond")) family = 'Georgia, "Times New Roman", serif';
     return `${isItalic ? "italic " : ""}${isBold ? "bold " : ""}${pxSize}px ${family}`;
   }
-
   function formatDetectedFontLabel(rawFont, flags) {
     let clean = String(rawFont || "Helvetica");
     if (clean.includes("+")) clean = clean.split("+").slice(1).join("+");
@@ -823,47 +1507,33 @@
     if ((fl & 2) !== 0 && !/italic|oblique/i.test(clean)) tags.push("Italic");
     return tags.length ? `${clean} (${tags.join(" ")})` : clean;
   }
-
   function drawSmoothStroke(ctx, points, W, H, color, widthPx) {
     if (!points || !points.length) return;
     ctx.save();
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = widthPx;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = widthPx; ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (points.length === 1) {
-      ctx.beginPath();
-      ctx.arc(points[0][0] * W, points[0][1] * H, widthPx / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      return;
+      ctx.beginPath(); ctx.arc(points[0][0] * W, points[0][1] * H, widthPx / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore(); return;
     }
-    ctx.beginPath();
-    ctx.moveTo(points[0][0] * W, points[0][1] * H);
+    ctx.beginPath(); ctx.moveTo(points[0][0] * W, points[0][1] * H);
     for (let i = 1; i < points.length - 1; i++) {
       const mx = ((points[i][0] + points[i + 1][0]) * 0.5) * W;
       const my = ((points[i][1] + points[i + 1][1]) * 0.5) * H;
       ctx.quadraticCurveTo(points[i][0] * W, points[i][1] * H, mx, my);
     }
     const last = points[points.length - 1];
-    ctx.lineTo(last[0] * W, last[1] * H);
-    ctx.stroke();
-    ctx.restore();
+    ctx.lineTo(last[0] * W, last[1] * H); ctx.stroke(); ctx.restore();
   }
-
   function renderAnnotOverlay() {
     const canvas = document.getElementById("pdfOverlayCanvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
     if (!annotPreview) return;
-
     const scale = W / Math.max(1, annotPreview.pdf_width);
     const edits = getCurrentPageEdits();
 
-    // Subtle outlines over selectable spans when Edit / Replace Text tool is active
     if (annotTool === "replace" && annotPreview.text_spans) {
       ctx.save();
       ctx.strokeStyle = "rgba(255, 90, 54, 0.28)";
@@ -875,7 +1545,6 @@
       ctx.restore();
     }
 
-    // Draw replacements first so added text/ink sit on top
     const baseCtx = document.getElementById("pdfBaseCanvas").getContext("2d");
     for (const ed of edits) {
       if (ed.type !== "replace") continue;
@@ -934,28 +1603,23 @@
     }
 
     const summary = document.getElementById("annotSummary");
-    if (summary && annotPdfPath) {
-      const total = countTotalEdits(annotPdfPath);
-      summary.textContent = `${total} edit${total === 1 ? "" : "s"} staged`;
+    if (summary && annotPdfPath && annotFileKind === "pdf") {
+      summary.textContent = `${countTotalEdits(annotPdfPath)} edit(s) staged`;
     }
   }
-
   function updateAnnotCursor() {
     const canvas = document.getElementById("pdfOverlayCanvas");
     if (annotTool === "draw") canvas.style.cursor = "crosshair";
     else if (annotTool === "text") canvas.style.cursor = "text";
     else canvas.style.cursor = hoveredTextSpan ? "text" : "default";
   }
-
   function getNormalizedCanvasCoords(e) {
-    const canvas = document.getElementById("pdfOverlayCanvas");
-    const rect = canvas.getBoundingClientRect();
+    const rect = document.getElementById("pdfOverlayCanvas").getBoundingClientRect();
     return [
       Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width))),
       Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height))),
     ];
   }
-
   function findTextSpanAt(nx, ny) {
     if (!annotPreview || !annotPreview.text_spans) return null;
     for (const sp of annotPreview.text_spans) {
@@ -964,7 +1628,6 @@
     }
     return null;
   }
-
   function openInlineEditor(mode, opts) {
     closeInlineEditor();
     const box = document.getElementById("inlineEditorBox");
@@ -994,20 +1657,10 @@
       );
       const activeSize = existing ? existing.fontsize : (sp.size || 12);
       const activeColor = existing ? existing.color : (sp.color || "#000000");
-
       document.getElementById("fontSize").value = Math.round(activeSize);
       document.getElementById("annotColor").value = activeColor;
       toolColors.replace = activeColor;
-
-      pendingInline = {
-        mode,
-        span: sp,
-        detectedSize: activeSize,
-        detectedColor: activeColor,
-        fontSizeOverride: false,
-        colorOverride: false,
-      };
-
+      pendingInline = { mode, span: sp, detectedSize: activeSize, detectedColor: activeColor, fontSizeOverride: false, colorOverride: false };
       badge.textContent = `Detected: ${formatDetectedFontLabel(sp.font, sp.flags)} · ${sp.size} pt · ${sp.color}`;
       badge.style.display = "block";
       inp.style.color = activeColor;
@@ -1017,22 +1670,14 @@
       box.style.left = `${Math.min(72, Math.max(0, x0 * 100))}%`;
       box.style.top = `${Math.min(84, Math.max(0, (y0 - 0.01) * 100))}%`;
     }
-
     box.style.display = "block";
-    setTimeout(() => {
-      if (pendingInline) {
-        inp.focus();
-        inp.select();
-      }
-    }, 0);
+    setTimeout(() => { if (pendingInline) { inp.focus(); inp.select(); } }, 0);
   }
-
   function commitInlineEditor(allowEmptyReplace = false) {
     if (!pendingInline || !annotPreview) return;
     const state = pendingInline;
     const val = document.getElementById("inlineTextInput").value;
     closeInlineEditor();
-
     const userColor = document.getElementById("annotColor").value;
     const userFontSize = Math.max(8, Math.min(36, parseFloat(document.getElementById("fontSize").value) || 14));
     const userFontStyle = document.getElementById("fontStyleSelect").value || "helv";
@@ -1041,166 +1686,290 @@
     if (state.mode === "text") {
       const trimmed = val.trim();
       if (trimmed) {
-        edits.push({
-          type: "text",
-          x: state.nx,
-          y: state.ny,
-          text: trimmed,
-          fontsize: userFontSize,
-          color: userColor,
-          fontname: userFontStyle,
-        });
+        edits.push({ type: "text", x: state.nx, y: state.ny, text: trimmed, fontsize: userFontSize, color: userColor, fontname: userFontStyle });
       }
     } else if (state.mode === "replace") {
-      if (!allowEmptyReplace && val === state.span.text) {
-        renderAnnotOverlay();
-        return;
-      }
+      if (!allowEmptyReplace && val === state.span.text) { renderAnnotOverlay(); return; }
       const sp = state.span;
-      const finalSize = state.fontSizeOverride ? userFontSize : state.detectedSize;
-      const finalColor = state.colorOverride ? userColor : state.detectedColor;
       const key = JSON.stringify(sp.bbox);
       const idx = edits.findIndex(e => e.type === "replace" && JSON.stringify(e.bbox) === key);
       const entry = {
-        type: "replace",
-        bbox: sp.bbox,
-        origin: sp.origin,
-        orig_text: sp.text,
-        new_text: val,
-        font: sp.font,
-        flags: sp.flags,
-        fontsize: finalSize,
-        color: finalColor,
+        type: "replace", bbox: sp.bbox, origin: sp.origin, orig_text: sp.text, new_text: val,
+        font: sp.font, flags: sp.flags,
+        fontsize: state.fontSizeOverride ? userFontSize : state.detectedSize,
+        color: state.colorOverride ? userColor : state.detectedColor,
       };
-      if (idx >= 0) edits[idx] = entry;
-      else edits.push(entry);
+      if (idx >= 0) edits[idx] = entry; else edits.push(entry);
     }
     renderAnnotOverlay();
   }
 
-  function renderQueue() {
-    const dz = document.getElementById("dropzone");
-    const tw = document.getElementById("tableWrap");
-    const aw = document.getElementById("annotatorWrap");
-    const tbody = document.getElementById("queueBody");
-
-    if (currentMode === "annotate") {
-      tw.style.display = "none";
-      const editable = queue.filter(q => q.ext === "PDF" || q.ext === "TXT");
-      if (!editable.length) {
-        dz.style.display = "flex";
-        aw.style.display = "none";
-        annotPdfPath = "";
-        annotPreview = null;
-        updateAnnotFileBadge("");
-      } else {
-        dz.style.display = "none";
-        aw.style.display = "flex";
-        const needsLoad = !annotPdfPath || !editable.some(p => p.path === annotPdfPath);
-        if (needsLoad) {
-          annotPdfPath = editable[0].path;
-          annotPageIndex = 0;
-          if (editable[0].ext === "TXT") loadTxtDocument(annotPdfPath);
-          else loadAnnotatorPage(0);
-        } else {
-          const activeItem = editable.find(p => p.path === annotPdfPath);
-          if (activeItem && activeItem.ext === "TXT") {
-            setAnnotatorSubmode("txt");
-            renderTxtPage();
-          } else if (!annotPreview) {
-            loadAnnotatorPage(annotPageIndex);
-          } else {
-            setAnnotatorSubmode("pdf");
-          }
-        }
-      }
-      renderControls();
-      return;
-    }
-
-    aw.style.display = "none";
-    if (!queue.length) {
-      dz.style.display = "flex";
-      tw.style.display = "none";
-      tbody.innerHTML = "";
-    } else {
-      dz.style.display = "none";
-      tw.style.display = "block";
-      tbody.innerHTML = queue.map(f => `
-        <tr>
-          <td>${f.name}</td>
-          <td><span class="pill">${f.ext}</span></td>
-          <td class="mono">${f.size}</td>
-          <td class="mono">${f.status || "Queued"}</td>
-        </tr>
-      `).join("");
-    }
-    renderControls();
-  }
-
+  /* ==================== FILE PICKING & DRAG-DROP ==================== */
   window.addExternalFiles = function(items) {
     document.getElementById("stage").classList.remove("drag-active");
-    const isAnnotate = currentMode === "annotate";
-    const pdfOnly = currentMode !== "convert" && !isAnnotate;
-    for (const item of items) {
-      if (isAnnotate && item.ext !== "PDF" && item.ext !== "TXT") continue;
-      if (pdfOnly && item.ext !== "PDF") continue;
+    for (const item of items || []) {
       if (!queue.some(q => q.path === item.path)) {
         queue.push({ ...item, status: "Queued" });
       }
+    }
+    pvIsOutput = false;
+    if (currentToolId === "annotate") {
+      const match = (items || []).find(i => i.ext === "PDF" || i.ext === "TXT");
+      if (match) { openAnnotateFile(match.path); return; }
     }
     renderQueue();
   };
 
   async function selectFiles() {
     try {
-      if (currentMode === "annotate") {
+      if (currentToolId === "annotate") {
         const filePath = await window.pywebview.api.select_annotate_file();
         if (!filePath) return;
         const items = await window.pywebview.api.inspect_dropped_paths([filePath]);
         for (const item of items || []) {
-          if (!queue.some(q => q.path === item.path)) {
-            queue.push({ ...item, status: "Queued" });
-          }
+          if (!queue.some(q => q.path === item.path)) queue.push({ ...item, status: "Queued" });
         }
+        pvIsOutput = false;
         await openAnnotateFile(filePath);
         return;
       }
-      const pdfOnly = currentMode !== "convert";
-      const picked = await window.pywebview.api.pick_files(pdfOnly, false);
+      const def = getToolDef(currentToolId);
+      const picked = await window.pywebview.api.pick_files(def.filter, false);
       window.addExternalFiles(picked);
     } catch (err) {
       showToast(`File selection failed: ${(err && err.message) || err}`);
     }
   }
 
+  /* ==================== RUN TOOL ACTION ==================== */
+  async function runActiveTool() {
+    const relevant = getRelevantQueue();
+    if (!relevant.length) return showToast("Select at least one compatible file first.");
+    const runBtn = document.getElementById("runBtn");
+
+    if (currentToolId === "annotate") {
+      if (!annotPdfPath) return showToast("Select a PDF or TXT file first.");
+      if (annotFileKind === "txt") {
+        const pages = txtPagesByFile[annotPdfPath] || [""];
+        pages[annotPageIndex] = document.getElementById("txtPageTextarea").value;
+        const baseName = (annotPdfPath.split(/[/\\]/).pop() || "edited.txt").replace(/\.txt$/i, "") + "_edited.txt";
+        runBtn.disabled = true;
+        const res = await window.pywebview.api.save_txt_pages(null, pages, baseName);
+        runBtn.disabled = false;
+        showToast((res && res.message) || "Save completed.");
+        if (res && res.ok && res.output) loadRightPreview(res.output, 0, true, 0, res.output_bytes || 0);
+        return;
+      }
+      if (pendingInline) commitInlineEditor(true);
+      const rawMap = getFileEditsMap(annotPdfPath);
+      const editsByPage = {};
+      for (const k of Object.keys(rawMap)) {
+        const list = rawMap[k] || [];
+        if (!list.length) continue;
+        editsByPage[k] = {
+          inks: list.filter(e => e.type === "ink"),
+          added_texts: list.filter(e => e.type === "text"),
+          replaced_texts: list.filter(e => e.type === "replace"),
+        };
+      }
+      runBtn.disabled = true;
+      const res = await window.pywebview.api.apply_pdf_edits(annotPdfPath, null, editsByPage);
+      runBtn.disabled = false;
+      showToast((res && res.message) || "Save completed.");
+      if (res && res.ok && res.output) loadRightPreview(res.output, annotPageIndex, true, res.source_bytes || 0, res.output_bytes || 0);
+      return;
+    }
+
+    let backendMode = currentToolId;
+    const options = {};
+    if (currentToolId === "convert") options.target_ext = document.getElementById("targetExt")?.value || "";
+    else if (currentToolId === "split") options.range = document.getElementById("pageRange")?.value || "";
+    else if (currentToolId === "pdf2word") { backendMode = "convert"; options.target_ext = ".docx"; }
+    else if (currentToolId === "word2pdf") { backendMode = "convert"; options.target_ext = ".pdf"; }
+    else if (currentToolId === "pdf2img") { backendMode = "convert"; options.target_ext = ".png"; }
+    else if (currentToolId === "rotate_organize") {
+      const act = document.getElementById("orgAction")?.value || "rotate";
+      backendMode = act;
+      if (act === "rotate") options.angle = document.getElementById("rotAngle")?.value || "90";
+      else options.pages = document.getElementById("removePages")?.value || "";
+    } else if (currentToolId === "security") {
+      backendMode = document.getElementById("secAction")?.value || "protect";
+      options.password = document.getElementById("pdfPwd")?.value || "";
+    }
+
+    runBtn.disabled = true;
+    const res = await window.pywebview.api.run_job(backendMode, relevant.map(q => q.path), options);
+    runBtn.disabled = false;
+
+    if (document.getElementById("pdfPwd")) document.getElementById("pdfPwd").value = "";
+    if (res && res.statuses) {
+      res.statuses.forEach(s => {
+        const match = queue.find(q => q.path === s.path);
+        if (match) match.status = s.status;
+      });
+      renderQueue();
+    }
+    showToast((res && res.message) || "Operation complete.");
+    if (res && res.ok && res.primary_output) {
+      loadRightPreview(res.primary_output, 0, true, res.source_bytes || 0, res.output_bytes || 0);
+    }
+  }
+
+  /* ==================== AUTO-UPDATER ==================== */
+  async function runUpdateCheck(silent = true) {
+    const btn = document.getElementById("topUpdateBtn");
+    const label = document.getElementById("topUpdateLabel");
+    if (!silent) {
+      btn.disabled = true;
+      label.innerHTML = `<span class="spinner"></span> Checking...`;
+    }
+    try {
+      const res = await window.pywebview.api.check_for_updates();
+      if (res && res.current_version) {
+        document.getElementById("topVersionPill").textContent = res.current_version;
+      }
+      if (res && res.update_available) {
+        pendingUpdateUrl = res.download_url || "";
+        latestRemoteVersion = res.latest_version || "";
+        btn.classList.add("has-update");
+        label.textContent = `↻ Update to ${latestRemoteVersion}`;
+        document.getElementById("updateBannerMsg").textContent = `Winkc ${latestRemoteVersion} is available!`;
+        document.getElementById("updateBanner").style.display = "flex";
+        return res;
+      }
+      if (!silent) {
+        if (res && res.error) showToast(`Update check failed: ${res.error}`);
+        else showToast(`Winkc ${(res && res.current_version) || "v1.2.0"} is up to date.`);
+      }
+      return res;
+    } catch (err) {
+      if (!silent) showToast(`Update check failed: ${(err && err.message) || err}`);
+      return null;
+    } finally {
+      if (!silent) {
+        btn.disabled = false;
+        if (!btn.classList.contains("has-update")) label.textContent = "↻ Update";
+      }
+    }
+  }
+
+  async function triggerSelfUpdate() {
+    const topBtn = document.getElementById("topUpdateBtn");
+    const topLabel = document.getElementById("topUpdateLabel");
+    const bannerBtn = document.getElementById("bannerUpdateBtn");
+    topBtn.disabled = true;
+    bannerBtn.disabled = true;
+    topLabel.innerHTML = `<span class="spinner"></span> Downloading latest Winkc.exe...`;
+    bannerBtn.innerHTML = `<span class="spinner"></span> Downloading latest Winkc.exe...`;
+    try {
+      const res = await window.pywebview.api.perform_self_update(pendingUpdateUrl || null);
+      if (res && !res.ok) showToast(res.message || "Update could not be applied.");
+    } catch (err) {
+      showToast(`Update failed: ${(err && err.message) || err}`);
+    } finally {
+      topBtn.disabled = false;
+      bannerBtn.disabled = false;
+      topLabel.textContent = latestRemoteVersion ? `↻ Update to ${latestRemoteVersion}` : "↻ Update";
+      bannerBtn.textContent = "Update & Restart";
+    }
+  }
+
+  function scheduleSilentUpdateCheck() {
+    if (updateAutoChecked) return;
+    updateAutoChecked = true;
+    setTimeout(() => runUpdateCheck(true), 2000);
+  }
+
+  /* ==================== WIRE EVENTS ==================== */
+  document.getElementById("brandHomeBtn").addEventListener("click", () => setCategoryFilter("all"));
+  document.getElementById("backToHubBtn").addEventListener("click", showHubView);
+  document.querySelectorAll("#topCatLinks .cat-link, #hubFilterPills .filter-pill").forEach(btn => {
+    btn.addEventListener("click", () => setCategoryFilter(btn.dataset.cat));
+  });
+
+  const searchInp = document.getElementById("toolSearchInput");
+  searchInp.addEventListener("input", () => { showHubView(); renderHub(); });
+  searchInp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const firstCard = document.querySelector("#hubGrid .tool-card");
+      if (firstCard) openToolWorkspace(firstCard.dataset.toolId);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      showHubView();
+      searchInp.focus();
+      searchInp.select();
+    }
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  document.getElementById("topUpdateBtn").addEventListener("click", triggerSelfUpdate);
+  document.getElementById("bannerUpdateBtn").addEventListener("click", triggerSelfUpdate);
+  document.getElementById("bannerDismissBtn").addEventListener("click", () => {
+    document.getElementById("updateBanner").style.display = "none";
+  });
+
+  document.getElementById("addBtn").addEventListener("click", selectFiles);
+  document.getElementById("dropzone").addEventListener("click", selectFiles);
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    queue = [];
+    selectedInputPath = "";
+    annotPdfPath = "";
+    annotFileKind = "pdf";
+    annotPreview = null;
+    annotEditsByFile = {};
+    txtPagesByFile = {};
+    closeInlineEditor();
+    resetPreviewPanel();
+    renderQueue();
+  });
+  document.getElementById("runBtn").addEventListener("click", runActiveTool);
+
   document.addEventListener("dragenter", () => document.getElementById("stage").classList.add("drag-active"));
   document.addEventListener("dragleave", (e) => {
     if (e.relatedTarget === null) document.getElementById("stage").classList.remove("drag-active");
   });
 
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentMode = btn.dataset.mode;
-      document.getElementById("modeTitle").textContent = MODE_CONFIG[currentMode].title;
-      document.getElementById("runBtn").textContent = MODE_CONFIG[currentMode].btn;
-      document.getElementById("addBtn").textContent = currentMode === "annotate" ? "+ Select File" : "+ Select Files";
-      renderQueue();
-    });
+  // Right preview controls
+  document.getElementById("pvPrevBtn").addEventListener("click", () => {
+    if (pvFilePath && pvPageIndex > 0) loadRightPreview(pvFilePath, pvPageIndex - 1, pvIsOutput);
+  });
+  document.getElementById("pvNextBtn").addEventListener("click", () => {
+    if (pvFilePath && pvPageIndex < pvTotalPages - 1) loadRightPreview(pvFilePath, pvPageIndex + 1, pvIsOutput);
+  });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => {
+    pvZoom = Math.max(50, pvZoom - 15);
+    applyPreviewZoom();
+  });
+  document.getElementById("zoomInBtn").addEventListener("click", () => {
+    pvZoom = Math.min(200, pvZoom + 15);
+    applyPreviewZoom();
+  });
+  document.getElementById("saveOutputAsBtn").addEventListener("click", async () => {
+    if (!pvFilePath || !pvIsOutput) return;
+    const res = await window.pywebview.api.save_output_copy(pvFilePath);
+    if (res && res.message) showToast(res.message);
+  });
+  document.getElementById("openOutputFileBtn").addEventListener("click", async () => {
+    if (!pvFilePath) return;
+    const res = await window.pywebview.api.open_local_file(pvFilePath);
+    if (res && !res.ok && res.message) showToast(res.message);
   });
 
-  // Annotator toolbar events
+  // Annotator toolbar & canvas events
   document.getElementById("prevPageBtn").addEventListener("click", () => {
     if (annotPageIndex <= 0) return;
     if (annotFileKind === "txt") {
       txtPagesByFile[annotPdfPath][annotPageIndex] = document.getElementById("txtPageTextarea").value;
       annotPageIndex -= 1;
       renderTxtPage();
-    } else {
-      loadAnnotatorPage(annotPageIndex - 1);
-    }
+    } else loadAnnotatorPage(annotPageIndex - 1);
   });
   document.getElementById("nextPageBtn").addEventListener("click", () => {
     if (annotPageIndex >= annotTotalPages - 1) return;
@@ -1208,18 +1977,14 @@
       txtPagesByFile[annotPdfPath][annotPageIndex] = document.getElementById("txtPageTextarea").value;
       annotPageIndex += 1;
       renderTxtPage();
-    } else {
-      loadAnnotatorPage(annotPageIndex + 1);
-    }
+    } else loadAnnotatorPage(annotPageIndex + 1);
   });
-
   document.getElementById("txtPageTextarea").addEventListener("input", (e) => {
     if (!annotPdfPath || annotFileKind !== "txt") return;
     txtPagesByFile[annotPdfPath][annotPageIndex] = e.target.value;
     const lineCount = e.target.value === "" ? 0 : e.target.value.split("\n").length;
     document.getElementById("txtLineCount").textContent = `${lineCount} line${lineCount === 1 ? "" : "s"}`;
   });
-
   document.getElementById("addTxtPageBtn").addEventListener("click", () => {
     if (!annotPdfPath || annotFileKind !== "txt") return;
     const pages = txtPagesByFile[annotPdfPath] || [""];
@@ -1243,31 +2008,18 @@
       renderAnnotOverlay();
     });
   });
-
   document.getElementById("annotColor").addEventListener("input", (e) => {
     toolColors[annotTool] = e.target.value;
-    if (pendingInline) {
-      pendingInline.colorOverride = true;
-      document.getElementById("inlineTextInput").style.color = e.target.value;
-    }
+    if (pendingInline) { pendingInline.colorOverride = true; document.getElementById("inlineTextInput").style.color = e.target.value; }
   });
-
-  document.getElementById("fontSize").addEventListener("input", () => {
-    if (pendingInline) pendingInline.fontSizeOverride = true;
-  });
-
-  document.getElementById("brushSize").addEventListener("input", (e) => {
-    document.getElementById("brushVal").textContent = `${e.target.value}px`;
-  });
-
+  document.getElementById("fontSize").addEventListener("input", () => { if (pendingInline) pendingInline.fontSizeOverride = true; });
+  document.getElementById("brushSize").addEventListener("input", (e) => { document.getElementById("brushVal").textContent = `${e.target.value}px`; });
   document.getElementById("undoEditBtn").addEventListener("click", () => {
     closeInlineEditor();
     const edits = getCurrentPageEdits();
     if (!edits.length) return showToast("Nothing to undo on this page.");
-    edits.pop();
-    renderAnnotOverlay();
+    edits.pop(); renderAnnotOverlay();
   });
-
   document.getElementById("clearPageEditsBtn").addEventListener("click", () => {
     closeInlineEditor();
     if (!annotPdfPath) return;
@@ -1276,57 +2028,31 @@
     showToast(`Cleared edits on Page ${annotPageIndex + 1}.`);
   });
 
-  // Inline text editor box events (prevent canvas pointerdown from stealing focus)
   const inlineBox = document.getElementById("inlineEditorBox");
   const inlineInp = document.getElementById("inlineTextInput");
-  const inlineApplyBtn = document.getElementById("inlineApplyBtn");
-
   inlineBox.addEventListener("pointerdown", (e) => e.stopPropagation());
   inlineBox.addEventListener("mousedown", (e) => e.stopPropagation());
   inlineBox.addEventListener("click", (e) => e.stopPropagation());
-
-  inlineApplyBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    commitInlineEditor(true);
-  });
-
+  document.getElementById("inlineApplyBtn").addEventListener("click", (e) => { e.preventDefault(); commitInlineEditor(true); });
   inlineInp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      commitInlineEditor(true);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      closeInlineEditor();
-      renderAnnotOverlay();
-    }
+    if (e.key === "Enter") { e.preventDefault(); commitInlineEditor(true); }
+    else if (e.key === "Escape") { e.preventDefault(); closeInlineEditor(); renderAnnotOverlay(); }
   });
-
   inlineInp.addEventListener("blur", (e) => {
     if (e.relatedTarget && inlineBox.contains(e.relatedTarget)) return;
-    setTimeout(() => {
-      if (pendingInline && document.activeElement !== inlineInp && !inlineBox.contains(document.activeElement)) {
-        commitInlineEditor(false);
-      }
-    }, 80);
+    setTimeout(() => { if (pendingInline && document.activeElement !== inlineInp && !inlineBox.contains(document.activeElement)) commitInlineEditor(false); }, 80);
   });
 
-  // Overlay canvas pointer events
   const overlayCanvas = document.getElementById("pdfOverlayCanvas");
   overlayCanvas.addEventListener("pointerdown", (e) => {
     if (!annotPreview) return;
-    if (pendingInline) {
-      commitInlineEditor(false);
-      return;
-    }
+    if (pendingInline) { commitInlineEditor(false); return; }
     const [nx, ny] = getNormalizedCanvasCoords(e);
     if (annotTool === "draw") {
-      isDrawingStroke = true;
-      activeStrokePoints = [[nx, ny]];
-      overlayCanvas.setPointerCapture(e.pointerId);
-      renderAnnotOverlay();
+      isDrawingStroke = true; activeStrokePoints = [[nx, ny]];
+      overlayCanvas.setPointerCapture(e.pointerId); renderAnnotOverlay();
     } else if (annotTool === "text") {
-      e.preventDefault();
-      openInlineEditor("text", { nx, ny });
+      e.preventDefault(); openInlineEditor("text", { nx, ny });
     } else if (annotTool === "replace") {
       e.preventDefault();
       const sp = findTextSpanAt(nx, ny);
@@ -1334,128 +2060,39 @@
       else showToast("Click directly on a highlighted text region to edit it.");
     }
   });
-
   overlayCanvas.addEventListener("pointermove", (e) => {
     if (!annotPreview) return;
     const [nx, ny] = getNormalizedCanvasCoords(e);
     if (isDrawingStroke) {
       const last = activeStrokePoints[activeStrokePoints.length - 1];
-      if (!last || Math.hypot(nx - last[0], ny - last[1]) >= 0.002) {
-        activeStrokePoints.push([nx, ny]);
-        renderAnnotOverlay();
-      }
+      if (!last || Math.hypot(nx - last[0], ny - last[1]) >= 0.002) { activeStrokePoints.push([nx, ny]); renderAnnotOverlay(); }
     } else if (annotTool === "replace" && !pendingInline) {
       const sp = findTextSpanAt(nx, ny);
-      if (sp !== hoveredTextSpan) {
-        hoveredTextSpan = sp;
-        updateAnnotCursor();
-        renderAnnotOverlay();
-      }
+      if (sp !== hoveredTextSpan) { hoveredTextSpan = sp; updateAnnotCursor(); renderAnnotOverlay(); }
     }
   });
-
   function finishStroke(e) {
     if (!isDrawingStroke) return;
     isDrawingStroke = false;
-    if (overlayCanvas.hasPointerCapture(e.pointerId)) {
-      overlayCanvas.releasePointerCapture(e.pointerId);
-    }
+    if (overlayCanvas.hasPointerCapture(e.pointerId)) overlayCanvas.releasePointerCapture(e.pointerId);
     if (activeStrokePoints.length) {
       getCurrentPageEdits().push({
-        type: "ink",
-        points: activeStrokePoints,
+        type: "ink", points: activeStrokePoints,
         color: document.getElementById("annotColor").value,
         width: parseFloat(document.getElementById("brushSize").value) || 3,
       });
     }
-    activeStrokePoints = [];
-    renderAnnotOverlay();
+    activeStrokePoints = []; renderAnnotOverlay();
   }
   overlayCanvas.addEventListener("pointerup", finishStroke);
   overlayCanvas.addEventListener("pointercancel", finishStroke);
 
-  document.getElementById("themeBtn").addEventListener("click", () => {
-    const root = document.documentElement;
-    const isDark = root.getAttribute("data-theme") === "dark";
-    root.setAttribute("data-theme", isDark ? "light" : "dark");
-    document.getElementById("themeBtn").textContent = isDark ? "Switch to Dark Theme" : "Switch to Light Theme";
-  });
-
-  document.getElementById("addBtn").addEventListener("click", selectFiles);
-  document.getElementById("dropzone").addEventListener("click", selectFiles);
-  document.getElementById("clearBtn").addEventListener("click", () => {
-    queue = [];
-    annotPdfPath = "";
-    annotFileKind = "pdf";
-    annotPreview = null;
-    annotEditsByFile = {};
-    txtPagesByFile = {};
-    closeInlineEditor();
-    renderQueue();
-  });
-
-  document.getElementById("runBtn").addEventListener("click", async () => {
-    if (!queue.length) return showToast("Select at least one file first.");
-
-    if (currentMode === "annotate") {
-      if (!annotPdfPath) return showToast("Select a PDF or TXT file first.");
-      const runBtn = document.getElementById("runBtn");
-      if (annotFileKind === "txt") {
-        const pages = txtPagesByFile[annotPdfPath] || [""];
-        pages[annotPageIndex] = document.getElementById("txtPageTextarea").value;
-        const baseName = (annotPdfPath.split(/[/\\]/).pop() || "edited.txt").replace(/\.txt$/i, "") + "_edited.txt";
-        runBtn.disabled = true;
-        const res = await window.pywebview.api.save_txt_pages(null, pages, baseName);
-        runBtn.disabled = false;
-        showToast((res && res.message) || (res && res.ok ? `Saved to ${res.output}` : "Failed to save TXT."));
-        return;
-      }
-      if (pendingInline) commitInlineEditor(true);
-      const rawMap = getFileEditsMap(annotPdfPath);
-      const editsByPage = {};
-      for (const pageKey of Object.keys(rawMap)) {
-        const list = rawMap[pageKey] || [];
-        if (!list.length) continue;
-        editsByPage[pageKey] = {
-          inks: list.filter(e => e.type === "ink"),
-          added_texts: list.filter(e => e.type === "text"),
-          replaced_texts: list.filter(e => e.type === "replace"),
-        };
-      }
-      runBtn.disabled = true;
-      const res = await window.pywebview.api.apply_pdf_edits(annotPdfPath, null, editsByPage);
-      runBtn.disabled = false;
-      showToast((res && res.message) || (res && res.ok ? `Saved to ${res.output}` : "Failed to save PDF."));
-      return;
-    }
-
-    const options = {};
-    if (currentMode === "convert") options.target_ext = document.getElementById("targetExt")?.value || "";
-    if (currentMode === "split") options.range = document.getElementById("pageRange")?.value || "";
-    if (currentMode === "remove") options.pages = document.getElementById("removePages")?.value || "";
-    if (currentMode === "rotate") options.angle = document.getElementById("rotAngle")?.value || "90";
-    if (currentMode === "protect" || currentMode === "unlock") {
-      options.password = document.getElementById("pdfPwd")?.value || "";
-    }
-
-    const runBtn = document.getElementById("runBtn");
-    runBtn.disabled = true;
-    const res = await window.pywebview.api.run_job(currentMode, queue.map(q => q.path), options);
-    runBtn.disabled = false;
-
-    if (document.getElementById("pdfPwd")) document.getElementById("pdfPwd").value = "";
-    if (res.statuses) {
-      res.statuses.forEach(s => {
-        const match = queue.find(q => q.path === s.path);
-        if (match) match.status = s.status;
-      });
-      renderQueue();
-    }
-    showToast(res.message);
-  });
-
-  renderControls();
+  // Initialize app
+  initToolSwitcher();
+  renderHub();
   updateAnnotCursor();
+  window.addEventListener("pywebviewready", scheduleSilentUpdateCheck);
+  if (window.pywebview && window.pywebview.api) scheduleSilentUpdateCheck();
 </script>
 </body>
 </html>

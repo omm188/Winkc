@@ -1,4 +1,6 @@
 import io
+import os
+import re
 import sys
 import json
 import base64
@@ -6,6 +8,8 @@ import shutil
 import tempfile
 import traceback
 import subprocess
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import webview
@@ -18,6 +22,10 @@ from pypdf import PdfReader, PdfWriter
 from pdf2docx import Converter as PdfToDocxConverter
 
 
+APP_VERSION = "v1.2.0"
+GITHUB_REPO = "omm188/Winkc"
+
+
 FORMAT_MAP = {
     "image": [".png", ".jpg", ".jpeg", ".webp", ".bmp", ".ico", ".tiff"],
     "data": [".csv", ".xlsx", ".json", ".html", ".md"],
@@ -25,6 +33,15 @@ FORMAT_MAP = {
     "pdf": [".docx", ".txt", ".md", ".html", ".png"],
     "media": [".mp4", ".mkv", ".avi", ".mp3", ".wav", ".flac", ".gif"],
 }
+
+
+def _parse_semver(version_str: str) -> tuple[int, ...]:
+    """Parse a semantic version string like 'v1.2.0' into a comparable integer tuple."""
+    core = str(version_str or "").strip().lstrip("vV").split("-", 1)[0]
+    nums = [int(n) for n in re.findall(r"\d+", core)]
+    while len(nums) < 3:
+        nums.append(0)
+    return tuple(nums)
 
 
 def get_resource_path(relative_path: str) -> Path:
@@ -165,11 +182,122 @@ class WorkbenchApi:
     def __init__(self):
         self._window = None
 
-    def pick_files(self, pdf_only: bool = False, allow_txt: bool = False):
-        if allow_txt:
+    def get_app_version(self) -> str:
+        return APP_VERSION
+
+    def check_for_updates(self) -> dict:
+        url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Winkc-Updater",
+                "Accept": "application/vnd.github+json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            latest_version = str(data.get("tag_name", "")).strip()
+            download_url = ""
+            for asset in data.get("assets") or []:
+                if str(asset.get("name", "")).lower() == "winkc.exe":
+                    download_url = str(asset.get("browser_download_url", ""))
+                    break
+            update_available = bool(latest_version) and (
+                _parse_semver(latest_version) > _parse_semver(APP_VERSION)
+            )
+            return {
+                "update_available": update_available,
+                "current_version": APP_VERSION,
+                "latest_version": latest_version,
+                "download_url": download_url,
+                "release_notes": str(data.get("body", "") or ""),
+            }
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, Exception) as exc:
+            return {
+                "update_available": False,
+                "current_version": APP_VERSION,
+                "error": str(exc),
+            }
+
+    def perform_self_update(self, download_url: str | None = None) -> dict:
+        if not download_url:
+            info = self.check_for_updates()
+            if info.get("error"):
+                return {"ok": False, "message": f"Update check failed: {info['error']}"}
+            download_url = info.get("download_url", "")
+            if not download_url:
+                return {"ok": False, "message": "No Winkc.exe binary found in the latest GitHub release."}
+
+        if not getattr(sys, "frozen", False):
+            return {
+                "ok": False,
+                "source_mode": True,
+                "message": "Running in live Python source mode—pull latest git changes instead of replacing python.exe.",
+            }
+        if not str(download_url).startswith("https://"):
+            return {"ok": False, "message": "Invalid Winkc.exe download URL."}
+
+        tmp_dir = tempfile.gettempdir()
+        staged_exe = os.path.join(tmp_dir, "Winkc_latest.exe")
+        updater_bat = os.path.join(tmp_dir, "winkc_update_swap.bat")
+        current_exe = os.path.abspath(sys.executable)
+
+        try:
+            req = urllib.request.Request(download_url, headers={"User-Agent": "Winkc-Updater"})
+            with urllib.request.urlopen(req, timeout=60) as resp, open(staged_exe, "wb") as fh:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+
+            if os.path.getsize(staged_exe) <= 1_000_000:
+                try:
+                    os.remove(staged_exe)
+                except OSError:
+                    pass
+                return {"ok": False, "message": "Downloaded update is incomplete (<= 1,000,000 bytes)."}
+
+            bat_script = (
+                "@echo off\r\n"
+                "timeout /t 2 /nobreak >nul\r\n"
+                ":retry\r\n"
+                'del /f /q "%~1" >nul 2>&1\r\n'
+                'if exist "%~1" (\r\n'
+                "    timeout /t 1 /nobreak >nul\r\n"
+                "    goto retry\r\n"
+                ")\r\n"
+                'move /y "%~2" "%~1" >nul\r\n'
+                'start "" "%~1"\r\n'
+                'del "%~f0"\r\n'
+            )
+            with open(updater_bat, "w", encoding="utf-8") as bf:
+                bf.write(bat_script)
+
+            subprocess.Popen(
+                ["cmd.exe", "/c", updater_bat, current_exe, staged_exe],
+                creationflags=subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS,
+                close_fds=True,
+            )
+            os._exit(0)
+        except Exception as exc:
+            print(f"[Winkc] perform_self_update failed: {exc}", file=sys.stderr, flush=True)
+            traceback.print_exc(file=sys.stderr)
+            return {"ok": False, "message": f"Update failed: {exc}"}
+
+    def download_and_install_update(self, download_url: str) -> dict:
+        return self.perform_self_update(download_url)
+
+    def pick_files(self, filter_mode: str | bool = "all", allow_txt: bool = False):
+        if allow_txt or filter_mode == "annotate":
             file_types = ("Supported Files (*.pdf;*.txt)", "PDF Files (*.pdf)", "Text Files (*.txt)")
-        elif pdf_only:
+        elif filter_mode is True or filter_mode == "pdf":
             file_types = ("PDF Files (*.pdf)",)
+        elif filter_mode == "image":
+            file_types = ("Image Files (*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tiff)",)
+        elif filter_mode == "word":
+            file_types = ("Word Documents (*.docx)",)
         else:
             file_types = ("All Files (*.*)",)
         try:
@@ -349,7 +477,15 @@ class WorkbenchApi:
             out_bytes = doc.tobytes(garbage=3, deflate=True)
             out_file = Path(output_path)
             out_file.write_bytes(out_bytes)
-            return {"ok": True, "output": str(out_file), "message": f"Saved edited PDF to {out_file.name}"}
+            src_size = src.stat().st_size
+            out_size = len(out_bytes)
+            return {
+                "ok": True,
+                "output": str(out_file),
+                "source_bytes": src_size,
+                "output_bytes": out_size,
+                "message": f"Saved edited PDF to {out_file.name}",
+            }
         except Exception as exc:
             return {"ok": False, "message": str(exc)}
         finally:
@@ -385,7 +521,172 @@ class WorkbenchApi:
             content = "\n".join(str(p) for p in (pages_list or []))
             out_file = Path(output_path)
             out_file.write_text(content, encoding="utf-8")
-            return {"ok": True, "output": str(out_file), "message": f"Saved edited TXT to {out_file.name}"}
+            return {
+                "ok": True,
+                "output": str(out_file),
+                "output_bytes": len(content.encode("utf-8")),
+                "message": f"Saved edited TXT to {out_file.name}",
+            }
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def preview_any_file(self, file_path: str, page_index: int = 0) -> dict:
+        src = Path(file_path)
+        if not src.is_file():
+            return {"ok": False, "message": "File not found."}
+        ext = src.suffix.lower()
+        size_bytes = src.stat().st_size
+        size_human = human_size(size_bytes)
+
+        try:
+            if ext == ".pdf":
+                doc = fitz.open(stream=src.read_bytes(), filetype="pdf")
+                try:
+                    total = len(doc)
+                    if total == 0:
+                        return {"ok": False, "message": "PDF has no pages."}
+                    idx = max(0, min(int(page_index), total - 1))
+                    pix = doc[idx].get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
+                    b64 = base64.b64encode(pix.tobytes("png")).decode("ascii")
+                    return {
+                        "ok": True,
+                        "kind": "image",
+                        "ext": "PDF",
+                        "name": src.name,
+                        "size_bytes": size_bytes,
+                        "size_human": size_human,
+                        "page_index": idx,
+                        "total_pages": total,
+                        "width": pix.width,
+                        "height": pix.height,
+                        "image_b64": b64,
+                    }
+                finally:
+                    doc.close()
+
+            if ext in (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".ico", ".tiff", ".gif"):
+                with Image.open(io.BytesIO(src.read_bytes())) as img:
+                    if img.mode not in ("RGB", "RGBA"):
+                        img = img.convert("RGBA")
+                    buf = io.BytesIO()
+                    img.save(buf, format="PNG")
+                    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+                    w, h = img.size
+                return {
+                    "ok": True,
+                    "kind": "image",
+                    "ext": ext.upper().lstrip("."),
+                    "name": src.name,
+                    "size_bytes": size_bytes,
+                    "size_human": size_human,
+                    "page_index": 0,
+                    "total_pages": 1,
+                    "width": w,
+                    "height": h,
+                    "image_b64": b64,
+                }
+
+            if ext in (".txt", ".md", ".csv", ".json", ".html", ".rst"):
+                raw_text = src.read_text(encoding="utf-8", errors="replace")
+                lines = raw_text.splitlines()
+                chunk = 45
+                pages = ["\n".join(lines[i:i + chunk]) for i in range(0, len(lines), chunk)] or [""]
+                idx = max(0, min(int(page_index), len(pages) - 1))
+                return {
+                    "ok": True,
+                    "kind": "text",
+                    "ext": ext.upper().lstrip("."),
+                    "name": src.name,
+                    "size_bytes": size_bytes,
+                    "size_human": size_human,
+                    "page_index": idx,
+                    "total_pages": len(pages),
+                    "text": pages[idx],
+                }
+
+            if ext == ".docx":
+                import docx as python_docx
+                d = python_docx.Document(io.BytesIO(src.read_bytes()))
+                lines = [p.text for p in d.paragraphs if p.text.strip()]
+                for tbl in d.tables:
+                    for row in tbl.rows:
+                        row_txt = " | ".join(c.text.strip() for c in row.cells)
+                        if row_txt.strip(" |"):
+                            lines.append(row_txt)
+                if not lines:
+                    lines = ["(Empty DOCX document)"]
+                chunk = 40
+                pages = ["\n".join(lines[i:i + chunk]) for i in range(0, len(lines), chunk)]
+                idx = max(0, min(int(page_index), len(pages) - 1))
+                return {
+                    "ok": True,
+                    "kind": "text",
+                    "ext": "DOCX",
+                    "name": src.name,
+                    "size_bytes": size_bytes,
+                    "size_human": size_human,
+                    "page_index": idx,
+                    "total_pages": len(pages),
+                    "text": pages[idx],
+                }
+
+            if ext == ".xlsx":
+                xf = pd.ExcelFile(io.BytesIO(src.read_bytes()))
+                sheets = xf.sheet_names or ["Sheet1"]
+                idx = max(0, min(int(page_index), len(sheets) - 1))
+                sheet_name = sheets[idx]
+                df = xf.parse(sheet_name)
+                preview_txt = f"[Sheet: {sheet_name}]\n\n" + df.head(60).to_string(index=False)
+                return {
+                    "ok": True,
+                    "kind": "text",
+                    "ext": "XLSX",
+                    "name": src.name,
+                    "size_bytes": size_bytes,
+                    "size_human": size_human,
+                    "page_index": idx,
+                    "total_pages": len(sheets),
+                    "text": preview_txt,
+                }
+
+            return {
+                "ok": True,
+                "kind": "meta",
+                "ext": ext.upper().lstrip("."),
+                "name": src.name,
+                "size_bytes": size_bytes,
+                "size_human": size_human,
+                "page_index": 0,
+                "total_pages": 1,
+                "text": f"{src.name} ({size_human}) — ready.",
+            }
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def save_output_copy(self, source_path: str) -> dict:
+        src = Path(source_path)
+        if not src.is_file():
+            return {"ok": False, "message": "Output file not found."}
+        ext = src.suffix.lower()
+        ft_label = f"{ext.upper().lstrip('.')} Files (*{ext})" if ext else "All Files (*.*)"
+        save_res = self._window.create_file_dialog(
+            webview.SAVE_DIALOG,
+            save_filename=src.name,
+            file_types=(ft_label, "All Files (*.*)"),
+        )
+        if not save_res:
+            return {"ok": False, "message": "Save cancelled."}
+        dest = Path(save_res if isinstance(save_res, str) else save_res[0])
+        dest.write_bytes(src.read_bytes())
+        return {"ok": True, "output": str(dest), "message": f"Saved copy to {dest.name}"}
+
+    def open_local_file(self, file_path: str) -> dict:
+        p = Path(file_path)
+        if not p.is_file():
+            return {"ok": False, "message": "File not found."}
+        try:
+            os.startfile(str(p))
+            return {"ok": True}
         except Exception as exc:
             return {"ok": False, "message": str(exc)}
 
@@ -393,6 +694,8 @@ class WorkbenchApi:
         files = [Path(p) for p in file_paths]
         if not files:
             return {"ok": False, "message": "No files queued."}
+
+        source_bytes = sum(p.stat().st_size for p in files if p.is_file())
 
         try:
             if mode == "merge":
@@ -415,13 +718,55 @@ class WorkbenchApi:
 
                 buf = io.BytesIO()
                 writer.write(buf)
-                save_path.write_bytes(buf.getvalue())
-                return {"ok": True, "message": f"Merged PDF saved to {save_path.name}", "statuses": statuses}
+                out_raw = buf.getvalue()
+                save_path.write_bytes(out_raw)
+                return {
+                    "ok": True,
+                    "message": f"Merged PDF saved to {save_path.name}",
+                    "statuses": statuses,
+                    "outputs": [str(save_path)],
+                    "primary_output": str(save_path),
+                    "source_bytes": source_bytes,
+                    "output_bytes": len(out_raw),
+                }
+
+            if mode == "img2pdf":
+                save_res = self._window.create_file_dialog(
+                    webview.SAVE_DIALOG,
+                    save_filename="images_combined.pdf",
+                    file_types=("PDF Files (*.pdf)",),
+                )
+                if not save_res:
+                    return {"ok": False, "message": "Export cancelled."}
+                save_path = Path(save_res if isinstance(save_res, str) else save_res[0])
+
+                pil_pages = []
+                statuses = []
+                for p in files:
+                    with Image.open(io.BytesIO(p.read_bytes())) as im:
+                        pil_pages.append(im.convert("RGB"))
+                    statuses.append({"path": str(p), "status": "Added"})
+                if not pil_pages:
+                    return {"ok": False, "message": "No valid image files queued."}
+                buf = io.BytesIO()
+                pil_pages[0].save(buf, format="PDF", save_all=True, append_images=pil_pages[1:])
+                out_raw = buf.getvalue()
+                save_path.write_bytes(out_raw)
+                return {
+                    "ok": True,
+                    "message": f"Saved PDF to {save_path.name}",
+                    "statuses": statuses,
+                    "outputs": [str(save_path)],
+                    "primary_output": str(save_path),
+                    "source_bytes": source_bytes,
+                    "output_bytes": len(out_raw),
+                }
 
             dir_res = self._window.create_file_dialog(webview.FOLDER_DIALOG)
             if not dir_res:
                 return {"ok": False, "message": "Export cancelled."}
             out_dir = Path(dir_res[0])
+            before_mtimes = {f: f.stat().st_mtime_ns for f in out_dir.iterdir() if f.is_file()}
 
             statuses = []
             for p in files:
@@ -448,7 +793,25 @@ class WorkbenchApi:
                 except Exception as exc:
                     statuses.append({"path": str(p), "status": f"Error: {exc}"})
 
-            return {"ok": True, "message": f"Finished exporting to {out_dir}", "statuses": statuses}
+            produced = sorted(
+                [
+                    f for f in out_dir.iterdir()
+                    if f.is_file() and (f not in before_mtimes or f.stat().st_mtime_ns != before_mtimes[f])
+                ],
+                key=lambda f: f.stat().st_mtime_ns,
+                reverse=True,
+            )
+            out_bytes = sum(f.stat().st_size for f in produced)
+            out_strs = [str(f) for f in produced]
+            return {
+                "ok": True,
+                "message": f"Finished exporting to {out_dir}",
+                "statuses": statuses,
+                "outputs": out_strs,
+                "primary_output": out_strs[0] if out_strs else "",
+                "source_bytes": source_bytes,
+                "output_bytes": out_bytes,
+            }
 
         except Exception as e:
             return {"ok": False, "message": str(e)}
@@ -697,9 +1060,9 @@ if __name__ == "__main__":
         "Winkc",
         url=html_file.as_uri(),
         js_api=api,
-        width=1040,
-        height=660,
-        min_size=(860, 540),
+        width=1240,
+        height=780,
+        min_size=(980, 620),
     )
     api._window = window
     webview.start(bind_native_drag_drop, window)
