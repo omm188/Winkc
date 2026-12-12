@@ -1,8 +1,10 @@
 import io
 import sys
 import json
+import base64
 import shutil
 import tempfile
+import traceback
 import subprocess
 from pathlib import Path
 
@@ -69,6 +71,76 @@ def parse_page_selection(spec: str, total_pages: int) -> set[int]:
     return selected
 
 
+def _hex_to_rgb01(hex_color: str, default: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> tuple[float, float, float]:
+    """Convert a CSS hex color (#rrggbb) into PyMuPDF 0..1 RGB tuple."""
+    if not isinstance(hex_color, str):
+        return default
+    h = hex_color.strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    if len(h) != 6:
+        return default
+    try:
+        return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0)
+    except ValueError:
+        return default
+
+
+def _map_pdf_font(raw_font: str, flags: int = 0) -> str:
+    """Map a PDF font name and PyMuPDF flags bitmask to a Base14 PyMuPDF fontname."""
+    name = (raw_font or "").lower()
+    is_italic = bool(flags & 2) or any(tok in name for tok in ("italic", "oblique", "slant"))
+    is_bold = bool(flags & 16) or any(tok in name for tok in ("bold", "black", "heavy", "semibold", "demibold", "-bd"))
+
+    if any(tok in name for tok in ("cour", "consolas", "mono", "menlo", "monaco", "fira", "jetbrains", "inconsolata")):
+        family = ("cour", "cobo", "coit", "cobi")
+    elif any(tok in name for tok in ("times", "tiro", "georgia", "garamond", "palatino", "cambria", "serif", "baskerville", "minion", "century")):
+        family = ("tiro", "tibo", "tiit", "tibi")
+    else:
+        family = ("helv", "hebo", "heit", "hebi")
+
+    if is_bold and is_italic:
+        return family[3]
+    if is_bold:
+        return family[1]
+    if is_italic:
+        return family[2]
+    return family[0]
+
+
+def _extract_text_spans(page: fitz.Page, pdf_width: float, pdf_height: float) -> list[dict]:
+    """Extract normalized text spans with font, point size, flags, and hex color via get_text('dict')."""
+    page_dict = page.get_text("dict") or {}
+    spans_out = []
+    for block in page_dict.get("blocks", []):
+        if block.get("type", 0) != 0:
+            continue
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                text = span.get("text", "")
+                if not text or not text.strip():
+                    continue
+                bbox = span.get("bbox", (0, 0, 0, 0))
+                x0 = max(0.0, min(pdf_width, float(bbox[0])))
+                y0 = max(0.0, min(pdf_height, float(bbox[1])))
+                x1 = max(0.0, min(pdf_width, float(bbox[2])))
+                y1 = max(0.0, min(pdf_height, float(bbox[3])))
+                color_int = int(span.get("color", 0)) & 0xFFFFFF
+                orig = span.get("origin") or (x0, y1 - float(span.get("size", 12.0)) * 0.2)
+                ox = max(0.0, min(1.0, float(orig[0]) / pdf_width))
+                oy = max(0.0, min(1.0, float(orig[1]) / pdf_height))
+                spans_out.append({
+                    "bbox": [x0 / pdf_width, y0 / pdf_height, x1 / pdf_width, y1 / pdf_height],
+                    "origin": [ox, oy],
+                    "text": text,
+                    "font": str(span.get("font", "Helvetica")),
+                    "size": round(float(span.get("size", 12.0)), 1),
+                    "flags": int(span.get("flags", 0)),
+                    "color": f"#{color_int:06x}",
+                })
+    return spans_out
+
+
 def inspect_file_paths(paths: list[str]) -> list[dict]:
     results = []
     for p_str in paths:
@@ -93,17 +165,229 @@ class WorkbenchApi:
     def __init__(self):
         self._window = None
 
-    def pick_files(self, pdf_only: bool = False):
-        file_types = ("PDF Files (*.pdf)",) if pdf_only else ("All Files (*.*)",)
-        paths = self._window.create_file_dialog(
-            webview.OPEN_DIALOG, allow_multiple=True, file_types=file_types
-        )
-        if not paths:
-            return []
-        return inspect_file_paths(list(paths))
+    def pick_files(self, pdf_only: bool = False, allow_txt: bool = False):
+        if allow_txt:
+            file_types = ("Supported Files (*.pdf;*.txt)", "PDF Files (*.pdf)", "Text Files (*.txt)")
+        elif pdf_only:
+            file_types = ("PDF Files (*.pdf)",)
+        else:
+            file_types = ("All Files (*.*)",)
+        try:
+            paths = self._window.create_file_dialog(
+                webview.OPEN_DIALOG, allow_multiple=True, file_types=file_types
+            )
+            if not paths:
+                return []
+            return inspect_file_paths(list(paths))
+        except Exception as exc:
+            print(f"[Winkc] pick_files failed: {exc}", file=sys.stderr, flush=True)
+            traceback.print_exc(file=sys.stderr)
+            raise
+
+    def select_annotate_file(self) -> str | None:
+        try:
+            paths = self._window.create_file_dialog(
+                webview.OPEN_DIALOG,
+                allow_multiple=False,
+                file_types=("Supported Files (*.pdf;*.txt)", "PDF Files (*.pdf)", "Text Files (*.txt)"),
+            )
+            if not paths:
+                return None
+            selected = paths if isinstance(paths, str) else paths[0]
+            return str(selected)
+        except Exception as exc:
+            print(f"[Winkc] select_annotate_file failed: {exc}", file=sys.stderr, flush=True)
+            traceback.print_exc(file=sys.stderr)
+            raise
 
     def inspect_dropped_paths(self, paths: list[str]):
         return inspect_file_paths(paths)
+
+    def pick_save_pdf(self, default_name: str = "edited.pdf") -> str:
+        save_res = self._window.create_file_dialog(
+            webview.SAVE_DIALOG,
+            save_filename=default_name,
+            file_types=("PDF Files (*.pdf)",),
+        )
+        if not save_res:
+            return ""
+        return str(save_res if isinstance(save_res, str) else save_res[0])
+
+    def get_pdf_page_preview(self, pdf_path: str, page_index: int = 0) -> dict:
+        src = Path(pdf_path)
+        if not src.is_file():
+            return {"ok": False, "message": "PDF file not found."}
+        doc = fitz.open(stream=src.read_bytes(), filetype="pdf")
+        try:
+            total_pages = len(doc)
+            if total_pages == 0:
+                return {"ok": False, "message": "PDF has no pages."}
+            idx = max(0, min(int(page_index), total_pages - 1))
+            page = doc[idx]
+            pw = max(1.0, float(page.rect.width))
+            ph = max(1.0, float(page.rect.height))
+            pix = page.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
+            image_b64 = base64.b64encode(pix.tobytes("png")).decode("ascii")
+            text_spans = _extract_text_spans(page, pw, ph)
+            return {
+                "ok": True,
+                "page_index": idx,
+                "total_pages": total_pages,
+                "width": pix.width,
+                "height": pix.height,
+                "pdf_width": pw,
+                "pdf_height": ph,
+                "image_b64": image_b64,
+                "text_spans": text_spans,
+            }
+        finally:
+            doc.close()
+
+    def apply_pdf_edits(self, pdf_path: str, output_path: str | None, edits_by_page: dict) -> dict:
+        src = Path(pdf_path)
+        if not src.is_file():
+            return {"ok": False, "message": "Source PDF not found."}
+
+        if not output_path:
+            chosen = self.pick_save_pdf(f"{src.stem}_edited.pdf")
+            if not chosen:
+                return {"ok": False, "message": "Export cancelled."}
+            output_path = chosen
+
+        doc = fitz.open(stream=src.read_bytes(), filetype="pdf")
+        try:
+            total_pages = len(doc)
+            for page_key, page_edits in (edits_by_page or {}).items():
+                try:
+                    idx = int(page_key)
+                except (TypeError, ValueError):
+                    continue
+                if not (0 <= idx < total_pages) or not page_edits:
+                    continue
+
+                page = doc[idx]
+                pw = max(1.0, float(page.rect.width))
+                ph = max(1.0, float(page.rect.height))
+
+                if isinstance(page_edits, dict):
+                    replacements = list(page_edits.get("replaced_texts") or [])
+                    texts = list(page_edits.get("added_texts") or [])
+                    inks = list(page_edits.get("inks") or [])
+                else:
+                    replacements = [e for e in page_edits if e.get("type") == "replace"]
+                    texts = [e for e in page_edits if e.get("type") == "text"]
+                    inks = [e for e in page_edits if e.get("type") == "ink"]
+
+                if replacements:
+                    for rep in replacements:
+                        nx0, ny0, nx1, ny1 = [float(v) for v in rep["bbox"]]
+                        rect = fitz.Rect(nx0 * pw, ny0 * ph, nx1 * pw, ny1 * ph)
+                        redact_rect = fitz.Rect(rect.x0, rect.y0 + 1, rect.x1, rect.y1 - 1)
+                        if redact_rect.y1 <= redact_rect.y0:
+                            redact_rect = rect
+                        page.add_redact_annot(redact_rect, fill=None)
+                    page.apply_redactions(
+                        images=fitz.PDF_REDACT_IMAGE_NONE,
+                        graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+                    )
+
+                    for rep in replacements:
+                        new_text = str(rep.get("new_text", ""))
+                        if not new_text:
+                            continue
+                        nx0, ny0, nx1, ny1 = [float(v) for v in rep["bbox"]]
+                        rect = fitz.Rect(nx0 * pw, ny0 * ph, nx1 * pw, ny1 * ph)
+                        fontsize = float(rep.get("fontsize") or rep.get("font_size") or rep.get("size") or 12)
+                        color = _hex_to_rgb01(rep.get("color", "#000000"), (0.0, 0.0, 0.0))
+                        fontname = _map_pdf_font(str(rep.get("font", "")), int(rep.get("flags", 0)))
+                        orig = rep.get("origin")
+                        if isinstance(orig, (list, tuple)) and len(orig) >= 2:
+                            insert_pt = fitz.Point(float(orig[0]) * pw, float(orig[1]) * ph)
+                        else:
+                            insert_pt = fitz.Point(rect.x0, rect.y1 - (fontsize * 0.2))
+                        page.insert_text(
+                            insert_pt,
+                            new_text,
+                            fontname=fontname,
+                            fontsize=fontsize,
+                            color=color,
+                        )
+
+                for txt in texts:
+                    content = str(txt.get("text", ""))
+                    if not content:
+                        continue
+                    x = float(txt["x"]) * pw
+                    y = float(txt["y"]) * ph
+                    fontsize = float(txt.get("fontsize") or txt.get("font_size") or 14)
+                    color = _hex_to_rgb01(txt.get("color", "#000000"), (0.0, 0.0, 0.0))
+                    raw_font = str(txt.get("fontname") or txt.get("font") or "helv")
+                    base14 = {"helv", "hebo", "heit", "hebi", "tiro", "tibo", "tiit", "tibi", "cour", "cobo", "coit", "cobi"}
+                    fontname = raw_font if raw_font in base14 else _map_pdf_font(raw_font, int(txt.get("flags", 0)))
+                    page.insert_text(
+                        fitz.Point(x, y + fontsize),
+                        content,
+                        fontname=fontname,
+                        fontsize=fontsize,
+                        color=color,
+                    )
+
+                for ink in inks:
+                    raw_pts = ink.get("points") or []
+                    if not raw_pts:
+                        continue
+                    pts = [fitz.Point(float(pt[0]) * pw, float(pt[1]) * ph) for pt in raw_pts]
+                    if len(pts) == 1:
+                        pts.append(fitz.Point(pts[0].x + 0.5, pts[0].y + 0.5))
+                    color = _hex_to_rgb01(ink.get("color", "#ef4444"), (0.937, 0.267, 0.267))
+                    width = float(ink.get("width", 3))
+                    annot = page.add_ink_annot([[(p.x, p.y) for p in pts]])
+                    annot.set_colors(stroke=color)
+                    annot.set_border(width=width)
+                    annot.update()
+
+            out_bytes = doc.tobytes(garbage=3, deflate=True)
+            out_file = Path(output_path)
+            out_file.write_bytes(out_bytes)
+            return {"ok": True, "output": str(out_file), "message": f"Saved edited PDF to {out_file.name}"}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+        finally:
+            doc.close()
+
+    def load_txt_pages(self, txt_path: str, lines_per_page: int = 45) -> dict:
+        src = Path(txt_path)
+        if not src.is_file():
+            return {"ok": False, "message": "Text file not found."}
+        try:
+            raw_text = src.read_text(encoding="utf-8", errors="replace")
+            lines = raw_text.splitlines()
+            chunk_size = max(1, int(lines_per_page))
+            pages = ["\n".join(lines[i:i + chunk_size]) for i in range(0, len(lines), chunk_size)]
+            if not pages:
+                pages = [""]
+            return {"ok": True, "pages": pages, "total_pages": len(pages)}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
+
+    def save_txt_pages(self, output_path: str | None, pages_list: list[str], default_name: str = "edited.txt") -> dict:
+        try:
+            if not output_path:
+                save_res = self._window.create_file_dialog(
+                    webview.SAVE_DIALOG,
+                    save_filename=default_name,
+                    file_types=("Text Files (*.txt)",),
+                )
+                if not save_res:
+                    return {"ok": False, "message": "Export cancelled."}
+                output_path = str(save_res if isinstance(save_res, str) else save_res[0])
+
+            content = "\n".join(str(p) for p in (pages_list or []))
+            out_file = Path(output_path)
+            out_file.write_text(content, encoding="utf-8")
+            return {"ok": True, "output": str(out_file), "message": f"Saved edited TXT to {out_file.name}"}
+        except Exception as exc:
+            return {"ok": False, "message": str(exc)}
 
     def run_job(self, mode: str, file_paths: list[str], options: dict):
         files = [Path(p) for p in file_paths]

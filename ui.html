@@ -101,6 +101,8 @@
   /* Main Area */
   main {
     flex: 1;
+    min-width: 0;
+    min-height: 0;
     padding: 22px;
     display: flex;
     flex-direction: column;
@@ -147,6 +149,7 @@
   /* Workspace Card */
   .stage {
     flex: 1;
+    min-height: 0;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -233,9 +236,203 @@
     box-shadow: var(--shadow);
     transform: translateY(120%);
     opacity: 0;
+    pointer-events: none;
     transition: all 0.25s ease;
   }
-  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+  .annot-file-badge {
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 11px;
+  }
+
+  /* Visual PDF Annotator */
+  .annotator-wrap {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .annot-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sidebar);
+  }
+  .annot-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tool-btn {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tool-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+  .tool-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .annot-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .color-input {
+    width: 30px;
+    height: 28px;
+    padding: 2px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .range-input {
+    width: 78px;
+    padding: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .num-input {
+    width: 58px;
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .annot-viewport {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: var(--bg-app);
+  }
+  .canvas-stage {
+    position: relative;
+    display: inline-block;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    background: #ffffff;
+    line-height: 0;
+  }
+  #pdfBaseCanvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  #pdfOverlayCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .inline-editor-box {
+    position: absolute;
+    display: none;
+    z-index: 30;
+    background: var(--bg-card);
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    min-width: 210px;
+    line-height: 1.3;
+  }
+  .inline-style-badge {
+    display: none;
+    font-size: 11px;
+    font-family: "Consolas", monospace;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    white-space: nowrap;
+  }
+  .inline-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .inline-editor-input {
+    flex: 1;
+    min-width: 140px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-family: Helvetica, Arial, sans-serif;
+    outline: none;
+  }
+  .inline-apply-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .inline-apply-btn:hover { background: var(--accent-hover); }
+
+  /* TXT Paged Document Editor */
+  .txt-editor-wrap {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 20px;
+    justify-content: center;
+    align-items: stretch;
+    background: var(--bg-app);
+  }
+  .txt-page-sheet {
+    width: 100%;
+    max-width: 780px;
+    min-height: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+  #txtPageTextarea {
+    flex: 1;
+    width: 100%;
+    min-height: 360px;
+    resize: none;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-family: "Consolas", "Segoe UI", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    outline: none;
+    user-select: text;
+  }
 </style>
 </head>
 <body>
@@ -297,6 +494,71 @@
         <tbody id="queueBody"></tbody>
       </table>
     </div>
+
+    <div class="annotator-wrap" id="annotatorWrap">
+      <div class="annot-toolbar">
+        <div class="annot-group">
+          <span class="mono annot-file-badge" id="annotFileBadge" title="">No file loaded</span>
+          <button class="btn" id="prevPageBtn">Prev</button>
+          <span class="mono" id="pageIndicator">Page 1 of 1</span>
+          <button class="btn" id="nextPageBtn">Next</button>
+        </div>
+
+        <div class="annot-group" id="pdfToolbarGroups" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; justify-content:space-between;">
+          <div class="annot-group" id="toolGroup">
+            <button class="tool-btn active" data-tool="draw">Freehand Draw (Pen)</button>
+            <button class="tool-btn" data-tool="text">Add Text</button>
+            <button class="tool-btn" data-tool="replace">Edit / Replace Text</button>
+          </div>
+
+          <div class="annot-group">
+            <span class="annot-label">Color</span>
+            <input type="color" class="color-input" id="annotColor" value="#ef4444" />
+            <span class="annot-label">Brush</span>
+            <input type="range" class="range-input" id="brushSize" min="1" max="8" value="3" />
+            <span class="mono" id="brushVal">3px</span>
+            <span class="annot-label">Font</span>
+            <select id="fontStyleSelect" class="num-input" style="width:94px;">
+              <option value="helv">Sans</option>
+              <option value="tiro">Serif</option>
+              <option value="cour">Mono</option>
+            </select>
+            <input type="number" class="num-input" id="fontSize" min="8" max="36" value="14" />
+            <span class="mono">pt</span>
+          </div>
+
+          <div class="annot-group">
+            <button class="btn" id="undoEditBtn">Undo Last</button>
+            <button class="btn" id="clearPageEditsBtn">Clear Page Edits</button>
+          </div>
+        </div>
+
+        <div class="annot-group" id="txtToolbarGroup" style="display:none;">
+          <button class="btn" id="addTxtPageBtn">+ Add New Page</button>
+          <span class="mono" id="txtLineCount"></span>
+        </div>
+      </div>
+
+      <div class="annot-viewport" id="annotViewport">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="pdfBaseCanvas"></canvas>
+          <canvas id="pdfOverlayCanvas"></canvas>
+          <div class="inline-editor-box" id="inlineEditorBox">
+            <div class="inline-style-badge" id="inlineStyleBadge"></div>
+            <div class="inline-editor-row">
+              <input type="text" class="inline-editor-input" id="inlineTextInput" placeholder="Type text, press Enter..." />
+              <button type="button" class="inline-apply-btn" id="inlineApplyBtn">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="txt-editor-wrap" id="txtEditorWrap">
+        <div class="txt-page-sheet">
+          <textarea id="txtPageTextarea" spellcheck="false" placeholder="Start typing text for this page..."></textarea>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="actionbar">
@@ -311,12 +573,27 @@
   let currentMode = "convert";
   let queue = [];
 
+  // Visual PDF & TXT Annotator state
+  let annotPdfPath = "";
+  let annotFileKind = "pdf"; // "pdf" | "txt"
+  let annotPageIndex = 0;
+  let annotTotalPages = 1;
+  let annotPreview = null;
+  let annotTool = "draw";
+  let toolColors = { draw: "#ef4444", text: "#000000", replace: "#000000" };
+  let annotEditsByFile = {}; // { [pdfPath]: { [pageIdx]: Array<edit> } }
+  let txtPagesByFile = {};   // { [txtPath]: Array<string> }
+  let isDrawingStroke = false;
+  let activeStrokePoints = [];
+  let hoveredTextSpan = null;
+  let pendingInline = null; // { mode: "text"|"replace", ... }
+
   const MODE_CONFIG = {
     convert:  { title: "Universal File Conversion (PDF, Word, Images, Data)", btn: "Export Converted..." },
     merge:    { title: "Merge PDF Documents",       btn: "Save Merged PDF..." },
     split:    { title: "Split PDF Pages",           btn: "Export Split Pages..." },
     remove:   { title: "Remove PDF Pages",          btn: "Export Trimmed PDF..." },
-    annotate: { title: "Annotate & Edit PDF",       btn: "Export Edited PDF..." },
+    annotate: { title: "Annotate & Edit PDF / TXT", btn: "Save Edited PDF" },
     rotate:   { title: "Rotate PDF Pages",          btn: "Export Rotated..." },
     compress: { title: "Compress PDF Size",         btn: "Export Compressed..." },
     protect:  { title: "Protect PDF (AES-256)",     btn: "Export Protected..." },
@@ -328,6 +605,25 @@
     t.textContent = msg;
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 3500);
+  }
+
+  function getFileEditsMap(pdfPath) {
+    if (!annotEditsByFile[pdfPath]) annotEditsByFile[pdfPath] = {};
+    return annotEditsByFile[pdfPath];
+  }
+
+  function getCurrentPageEdits() {
+    if (!annotPdfPath) return [];
+    const map = getFileEditsMap(annotPdfPath);
+    if (!map[annotPageIndex]) map[annotPageIndex] = [];
+    return map[annotPageIndex];
+  }
+
+  function countTotalEdits(pdfPath) {
+    const map = annotEditsByFile[pdfPath] || {};
+    let total = 0;
+    for (const k of Object.keys(map)) total += (map[k] || []).length;
+    return total;
   }
 
   function renderControls() {
@@ -343,15 +639,37 @@
     } else if (currentMode === "remove") {
       area.innerHTML = `<label>Pages to Delete:</label><input id="removePages" placeholder="e.g. 2, 4-6" style="width:170px" />`;
     } else if (currentMode === "annotate") {
-      area.innerHTML = `
-        <select id="annotAction">
-          <option value="note">Add Note Box</option>
-          <option value="highlight">Highlight Text</option>
-          <option value="redact">Redact Text</option>
-        </select>
-        <input id="annotText" placeholder="Note or search phrase..." style="width:210px" />
-        <input id="annotPage" placeholder="Page (e.g. 1 or all)" value="1" style="width:115px" />
-      `;
+      const editable = queue.filter(q => q.ext === "PDF" || q.ext === "TXT");
+      if (!editable.length) {
+        area.innerHTML = `<span style="color:var(--text-muted)">Select or drop a PDF or TXT file to preview, annotate, or edit pages.</span>`;
+        document.getElementById("runBtn").textContent = "Save Edited PDF";
+      } else {
+        const opts = editable.map(p => `<option value="${p.path}" ${p.path === annotPdfPath ? "selected" : ""}>${p.name}</option>`).join("");
+        if (annotFileKind === "txt") {
+          const pages = txtPagesByFile[annotPdfPath] || [""];
+          document.getElementById("runBtn").textContent = "Save Edited TXT";
+          area.innerHTML = `
+            <label>File:</label>
+            <select id="annotPdfSelect">${opts}</select>
+            <span class="mono" id="annotSummary">${pages.length} page${pages.length === 1 ? "" : "s"}</span>
+          `;
+        } else {
+          const totalEdits = countTotalEdits(annotPdfPath);
+          document.getElementById("runBtn").textContent = "Save Edited PDF";
+          area.innerHTML = `
+            <label>File:</label>
+            <select id="annotPdfSelect">${opts}</select>
+            <span class="mono" id="annotSummary">${totalEdits} edit${totalEdits === 1 ? "" : "s"} staged</span>
+          `;
+        }
+        document.getElementById("annotPdfSelect").addEventListener("change", (e) => {
+          annotPdfPath = e.target.value;
+          annotPageIndex = 0;
+          const item = queue.find(q => q.path === annotPdfPath);
+          if (item && item.ext === "TXT") loadTxtDocument(annotPdfPath);
+          else loadAnnotatorPage(0);
+        });
+      }
     } else if (currentMode === "rotate") {
       area.innerHTML = `<label>Angle:</label><select id="rotAngle"><option value="90">90° Clockwise</option><option value="180">180°</option><option value="270">90° Counter-Clockwise</option></select>`;
     } else if (currentMode === "compress") {
@@ -361,11 +679,446 @@
     }
   }
 
+  function closeInlineEditor() {
+    pendingInline = null;
+    const box = document.getElementById("inlineEditorBox");
+    const badge = document.getElementById("inlineStyleBadge");
+    const inp = document.getElementById("inlineTextInput");
+    box.style.display = "none";
+    badge.style.display = "none";
+    badge.textContent = "";
+    inp.value = "";
+  }
+
+  function updateAnnotFileBadge(filePath) {
+    const badge = document.getElementById("annotFileBadge");
+    if (!badge) return;
+    if (!filePath) {
+      badge.textContent = "No file loaded";
+      badge.title = "";
+      return;
+    }
+    const name = filePath.split(/[/\\]/).pop() || filePath;
+    badge.textContent = name;
+    badge.title = filePath;
+  }
+
+  function setAnnotatorSubmode(kind) {
+    annotFileKind = kind;
+    const isTxt = kind === "txt";
+    document.getElementById("pdfToolbarGroups").style.display = isTxt ? "none" : "flex";
+    document.getElementById("txtToolbarGroup").style.display = isTxt ? "flex" : "none";
+    document.getElementById("annotViewport").style.display = isTxt ? "none" : "flex";
+    document.getElementById("txtEditorWrap").style.display = isTxt ? "flex" : "none";
+    document.getElementById("runBtn").textContent = isTxt ? "Save Edited TXT" : "Save Edited PDF";
+  }
+
+  function renderTxtPage() {
+    const pages = txtPagesByFile[annotPdfPath] || [""];
+    annotTotalPages = pages.length;
+    annotPageIndex = Math.max(0, Math.min(annotPageIndex, annotTotalPages - 1));
+    const ta = document.getElementById("txtPageTextarea");
+    ta.value = pages[annotPageIndex] || "";
+    const lineCount = ta.value === "" ? 0 : ta.value.split("\n").length;
+    document.getElementById("pageIndicator").textContent = `Page ${annotPageIndex + 1} of ${annotTotalPages}`;
+    document.getElementById("prevPageBtn").disabled = annotPageIndex <= 0;
+    document.getElementById("nextPageBtn").disabled = annotPageIndex >= annotTotalPages - 1;
+    document.getElementById("txtLineCount").textContent = `${lineCount} line${lineCount === 1 ? "" : "s"}`;
+    const summary = document.getElementById("annotSummary");
+    if (summary) summary.textContent = `${annotTotalPages} page${annotTotalPages === 1 ? "" : "s"}`;
+  }
+
+  async function openAnnotateFile(filePath) {
+    if (!filePath) return;
+    annotPdfPath = filePath;
+    annotPageIndex = 0;
+    updateAnnotFileBadge(filePath);
+    document.getElementById("dropzone").style.display = "none";
+    document.getElementById("tableWrap").style.display = "none";
+    document.getElementById("annotatorWrap").style.display = "flex";
+    if (filePath.toLowerCase().endsWith(".txt")) {
+      await loadTxtDocument(filePath);
+    } else {
+      await loadAnnotatorPage(0);
+    }
+    renderControls();
+  }
+
+  async function loadTxtDocument(txtPath) {
+    if (!txtPath) return;
+    closeInlineEditor();
+    setAnnotatorSubmode("txt");
+    updateAnnotFileBadge(txtPath);
+    if (!txtPagesByFile[txtPath]) {
+      const res = await window.pywebview.api.load_txt_pages(txtPath, 45);
+      if (!res || !res.ok) {
+        showToast((res && res.message) || "Failed to load TXT file.");
+        return;
+      }
+      txtPagesByFile[txtPath] = res.pages && res.pages.length ? res.pages : [""];
+    }
+    annotPageIndex = 0;
+    renderTxtPage();
+    renderControls();
+  }
+
+  async function loadAnnotatorPage(pageIndex) {
+    if (!annotPdfPath) return;
+    closeInlineEditor();
+    setAnnotatorSubmode("pdf");
+    updateAnnotFileBadge(annotPdfPath);
+    hoveredTextSpan = null;
+    const res = await window.pywebview.api.get_pdf_page_preview(annotPdfPath, pageIndex);
+    if (!res || !res.ok) {
+      showToast((res && res.message) || "Failed to load PDF preview.");
+      return;
+    }
+    annotPreview = res;
+    annotPageIndex = res.page_index;
+    annotTotalPages = res.total_pages;
+
+    document.getElementById("pageIndicator").textContent = `Page ${annotPageIndex + 1} of ${annotTotalPages}`;
+    document.getElementById("prevPageBtn").disabled = annotPageIndex <= 0;
+    document.getElementById("nextPageBtn").disabled = annotPageIndex >= annotTotalPages - 1;
+
+    const baseCanvas = document.getElementById("pdfBaseCanvas");
+    const overlayCanvas = document.getElementById("pdfOverlayCanvas");
+    baseCanvas.width = res.width;
+    baseCanvas.height = res.height;
+    overlayCanvas.width = res.width;
+    overlayCanvas.height = res.height;
+
+    const img = new Image();
+    img.onload = () => {
+      const ctx = baseCanvas.getContext("2d");
+      ctx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+      ctx.drawImage(img, 0, 0, baseCanvas.width, baseCanvas.height);
+      renderAnnotOverlay();
+    };
+    img.src = `data:image/png;base64,${res.image_b64}`;
+  }
+
+  function buildCanvasFont(rawFont, flags, pxSize) {
+    const f = String(rawFont || "").toLowerCase();
+    const fl = Number(flags || 0);
+    const isItalic = (fl & 2) !== 0 || f.includes("italic") || f.includes("oblique") || f.includes("it");
+    const isBold = (fl & 16) !== 0 || f.includes("bold") || f.includes("black") || f.includes("heavy") || f.includes("bo");
+    let family = "Helvetica, Arial, sans-serif";
+    if (f.includes("cour") || f.includes("mono") || f.includes("consolas")) {
+      family = '"Courier New", Consolas, monospace';
+    } else if (f.includes("times") || f.includes("tiro") || f.includes("tibo") || f.includes("tiit") || f.includes("tibi") || f.includes("serif") || f.includes("georgia") || f.includes("garamond")) {
+      family = 'Georgia, "Times New Roman", serif';
+    }
+    return `${isItalic ? "italic " : ""}${isBold ? "bold " : ""}${pxSize}px ${family}`;
+  }
+
+  function formatDetectedFontLabel(rawFont, flags) {
+    let clean = String(rawFont || "Helvetica");
+    if (clean.includes("+")) clean = clean.split("+").slice(1).join("+");
+    clean = clean.replace(/PSMT$/i, "").replace(/MT$/i, "").replace(/PS$/i, "");
+    clean = clean.replace(/TimesNewRoman/i, "Times New Roman").replace(/[-_]/g, " ").trim();
+    const fl = Number(flags || 0);
+    const tags = [];
+    if ((fl & 16) !== 0 && !/bold/i.test(clean)) tags.push("Bold");
+    if ((fl & 2) !== 0 && !/italic|oblique/i.test(clean)) tags.push("Italic");
+    return tags.length ? `${clean} (${tags.join(" ")})` : clean;
+  }
+
+  function drawSmoothStroke(ctx, points, W, H, color, widthPx) {
+    if (!points || !points.length) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = widthPx;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (points.length === 1) {
+      ctx.beginPath();
+      ctx.arc(points[0][0] * W, points[0][1] * H, widthPx / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(points[0][0] * W, points[0][1] * H);
+    for (let i = 1; i < points.length - 1; i++) {
+      const mx = ((points[i][0] + points[i + 1][0]) * 0.5) * W;
+      const my = ((points[i][1] + points[i + 1][1]) * 0.5) * H;
+      ctx.quadraticCurveTo(points[i][0] * W, points[i][1] * H, mx, my);
+    }
+    const last = points[points.length - 1];
+    ctx.lineTo(last[0] * W, last[1] * H);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderAnnotOverlay() {
+    const canvas = document.getElementById("pdfOverlayCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!annotPreview) return;
+
+    const scale = W / Math.max(1, annotPreview.pdf_width);
+    const edits = getCurrentPageEdits();
+
+    // Subtle outlines over selectable spans when Edit / Replace Text tool is active
+    if (annotTool === "replace" && annotPreview.text_spans) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 90, 54, 0.28)";
+      ctx.lineWidth = 1;
+      for (const sp of annotPreview.text_spans) {
+        const [x0, y0, x1, y1] = sp.bbox;
+        ctx.strokeRect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
+      }
+      ctx.restore();
+    }
+
+    // Draw replacements first so added text/ink sit on top
+    const baseCtx = document.getElementById("pdfBaseCanvas").getContext("2d");
+    for (const ed of edits) {
+      if (ed.type !== "replace") continue;
+      const [x0, y0, x1, y1] = ed.bbox;
+      let bgFill = "#ffffff";
+      try {
+        const sx = Math.max(0, Math.min(W - 1, Math.floor(x0 * W) - 1));
+        const sy = Math.max(0, Math.min(H - 1, Math.floor(y0 * H) - 1));
+        const px = baseCtx.getImageData(sx, sy, 1, 1).data;
+        if (px[3] > 0) bgFill = `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
+      } catch (_) {}
+      ctx.fillStyle = bgFill;
+      ctx.fillRect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
+      if (ed.new_text) {
+        const fz = ed.fontsize || ed.font_size || 12;
+        const tx = (ed.origin && ed.origin.length >= 2) ? ed.origin[0] * W : x0 * W;
+        const ty = (ed.origin && ed.origin.length >= 2) ? ed.origin[1] * H : (y1 * H - (fz * 0.2) * scale);
+        ctx.save();
+        ctx.fillStyle = ed.color || "#000000";
+        ctx.font = buildCanvasFont(ed.font, ed.flags, fz * scale);
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(ed.new_text, tx, ty);
+        ctx.restore();
+      }
+    }
+
+    for (const ed of edits) {
+      if (ed.type === "text") {
+        const fz = ed.fontsize || ed.font_size || 14;
+        ctx.save();
+        ctx.fillStyle = ed.color || "#000000";
+        ctx.font = buildCanvasFont(ed.fontname || ed.font || "helv", 0, fz * scale);
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(ed.text, ed.x * W, ed.y * H + fz * scale);
+        ctx.restore();
+      } else if (ed.type === "ink") {
+        drawSmoothStroke(ctx, ed.points, W, H, ed.color || "#ef4444", (ed.width || 3) * scale);
+      }
+    }
+
+    if (isDrawingStroke && activeStrokePoints.length) {
+      const brushPx = parseFloat(document.getElementById("brushSize").value) || 3;
+      drawSmoothStroke(ctx, activeStrokePoints, W, H, document.getElementById("annotColor").value, brushPx * scale);
+    }
+
+    if (annotTool === "replace" && hoveredTextSpan && !pendingInline) {
+      const [x0, y0, x1, y1] = hoveredTextSpan.bbox;
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 90, 54, 0.16)";
+      ctx.strokeStyle = "#ff5a36";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.fillRect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
+      ctx.strokeRect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
+      ctx.restore();
+    }
+
+    const summary = document.getElementById("annotSummary");
+    if (summary && annotPdfPath) {
+      const total = countTotalEdits(annotPdfPath);
+      summary.textContent = `${total} edit${total === 1 ? "" : "s"} staged`;
+    }
+  }
+
+  function updateAnnotCursor() {
+    const canvas = document.getElementById("pdfOverlayCanvas");
+    if (annotTool === "draw") canvas.style.cursor = "crosshair";
+    else if (annotTool === "text") canvas.style.cursor = "text";
+    else canvas.style.cursor = hoveredTextSpan ? "text" : "default";
+  }
+
+  function getNormalizedCanvasCoords(e) {
+    const canvas = document.getElementById("pdfOverlayCanvas");
+    const rect = canvas.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width))),
+      Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height))),
+    ];
+  }
+
+  function findTextSpanAt(nx, ny) {
+    if (!annotPreview || !annotPreview.text_spans) return null;
+    for (const sp of annotPreview.text_spans) {
+      const [x0, y0, x1, y1] = sp.bbox;
+      if (nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1) return sp;
+    }
+    return null;
+  }
+
+  function openInlineEditor(mode, opts) {
+    closeInlineEditor();
+    const box = document.getElementById("inlineEditorBox");
+    const badge = document.getElementById("inlineStyleBadge");
+    const inp = document.getElementById("inlineTextInput");
+    const overlay = document.getElementById("pdfOverlayCanvas");
+    const dispWidth = Math.max(1, overlay.getBoundingClientRect().width);
+    const dispScale = dispWidth / Math.max(1, annotPreview.pdf_width);
+
+    if (mode === "text") {
+      const color = document.getElementById("annotColor").value;
+      const fontSize = Math.max(8, Math.min(36, parseFloat(document.getElementById("fontSize").value) || 14));
+      const fontname = document.getElementById("fontStyleSelect").value || "helv";
+      pendingInline = { mode, nx: opts.nx, ny: opts.ny, color, fontSize, fontname };
+      badge.style.display = "none";
+      inp.style.color = color;
+      inp.style.font = buildCanvasFont(fontname, 0, Math.max(12, fontSize * dispScale));
+      inp.style.width = "190px";
+      inp.value = "";
+      box.style.left = `${Math.min(72, Math.max(0, opts.nx * 100))}%`;
+      box.style.top = `${Math.min(86, Math.max(0, opts.ny * 100))}%`;
+    } else if (mode === "replace") {
+      const sp = opts.span;
+      const [x0, y0, x1] = sp.bbox;
+      const existing = getCurrentPageEdits().find(
+        e => e.type === "replace" && JSON.stringify(e.bbox) === JSON.stringify(sp.bbox)
+      );
+      const activeSize = existing ? existing.fontsize : (sp.size || 12);
+      const activeColor = existing ? existing.color : (sp.color || "#000000");
+
+      document.getElementById("fontSize").value = Math.round(activeSize);
+      document.getElementById("annotColor").value = activeColor;
+      toolColors.replace = activeColor;
+
+      pendingInline = {
+        mode,
+        span: sp,
+        detectedSize: activeSize,
+        detectedColor: activeColor,
+        fontSizeOverride: false,
+        colorOverride: false,
+      };
+
+      badge.textContent = `Detected: ${formatDetectedFontLabel(sp.font, sp.flags)} · ${sp.size} pt · ${sp.color}`;
+      badge.style.display = "block";
+      inp.style.color = activeColor;
+      inp.style.font = buildCanvasFont(sp.font, sp.flags, Math.max(12, activeSize * dispScale));
+      inp.style.width = `${Math.max(150, (x1 - x0) * dispWidth + 28)}px`;
+      inp.value = existing ? existing.new_text : sp.text;
+      box.style.left = `${Math.min(72, Math.max(0, x0 * 100))}%`;
+      box.style.top = `${Math.min(84, Math.max(0, (y0 - 0.01) * 100))}%`;
+    }
+
+    box.style.display = "block";
+    setTimeout(() => {
+      if (pendingInline) {
+        inp.focus();
+        inp.select();
+      }
+    }, 0);
+  }
+
+  function commitInlineEditor(allowEmptyReplace = false) {
+    if (!pendingInline || !annotPreview) return;
+    const state = pendingInline;
+    const val = document.getElementById("inlineTextInput").value;
+    closeInlineEditor();
+
+    const userColor = document.getElementById("annotColor").value;
+    const userFontSize = Math.max(8, Math.min(36, parseFloat(document.getElementById("fontSize").value) || 14));
+    const userFontStyle = document.getElementById("fontStyleSelect").value || "helv";
+    const edits = getCurrentPageEdits();
+
+    if (state.mode === "text") {
+      const trimmed = val.trim();
+      if (trimmed) {
+        edits.push({
+          type: "text",
+          x: state.nx,
+          y: state.ny,
+          text: trimmed,
+          fontsize: userFontSize,
+          color: userColor,
+          fontname: userFontStyle,
+        });
+      }
+    } else if (state.mode === "replace") {
+      if (!allowEmptyReplace && val === state.span.text) {
+        renderAnnotOverlay();
+        return;
+      }
+      const sp = state.span;
+      const finalSize = state.fontSizeOverride ? userFontSize : state.detectedSize;
+      const finalColor = state.colorOverride ? userColor : state.detectedColor;
+      const key = JSON.stringify(sp.bbox);
+      const idx = edits.findIndex(e => e.type === "replace" && JSON.stringify(e.bbox) === key);
+      const entry = {
+        type: "replace",
+        bbox: sp.bbox,
+        origin: sp.origin,
+        orig_text: sp.text,
+        new_text: val,
+        font: sp.font,
+        flags: sp.flags,
+        fontsize: finalSize,
+        color: finalColor,
+      };
+      if (idx >= 0) edits[idx] = entry;
+      else edits.push(entry);
+    }
+    renderAnnotOverlay();
+  }
+
   function renderQueue() {
     const dz = document.getElementById("dropzone");
     const tw = document.getElementById("tableWrap");
+    const aw = document.getElementById("annotatorWrap");
     const tbody = document.getElementById("queueBody");
 
+    if (currentMode === "annotate") {
+      tw.style.display = "none";
+      const editable = queue.filter(q => q.ext === "PDF" || q.ext === "TXT");
+      if (!editable.length) {
+        dz.style.display = "flex";
+        aw.style.display = "none";
+        annotPdfPath = "";
+        annotPreview = null;
+        updateAnnotFileBadge("");
+      } else {
+        dz.style.display = "none";
+        aw.style.display = "flex";
+        const needsLoad = !annotPdfPath || !editable.some(p => p.path === annotPdfPath);
+        if (needsLoad) {
+          annotPdfPath = editable[0].path;
+          annotPageIndex = 0;
+          if (editable[0].ext === "TXT") loadTxtDocument(annotPdfPath);
+          else loadAnnotatorPage(0);
+        } else {
+          const activeItem = editable.find(p => p.path === annotPdfPath);
+          if (activeItem && activeItem.ext === "TXT") {
+            setAnnotatorSubmode("txt");
+            renderTxtPage();
+          } else if (!annotPreview) {
+            loadAnnotatorPage(annotPageIndex);
+          } else {
+            setAnnotatorSubmode("pdf");
+          }
+        }
+      }
+      renderControls();
+      return;
+    }
+
+    aw.style.display = "none";
     if (!queue.length) {
       dz.style.display = "flex";
       tw.style.display = "none";
@@ -387,8 +1140,10 @@
 
   window.addExternalFiles = function(items) {
     document.getElementById("stage").classList.remove("drag-active");
-    const pdfOnly = currentMode !== "convert";
+    const isAnnotate = currentMode === "annotate";
+    const pdfOnly = currentMode !== "convert" && !isAnnotate;
     for (const item of items) {
+      if (isAnnotate && item.ext !== "PDF" && item.ext !== "TXT") continue;
       if (pdfOnly && item.ext !== "PDF") continue;
       if (!queue.some(q => q.path === item.path)) {
         queue.push({ ...item, status: "Queued" });
@@ -398,9 +1153,25 @@
   };
 
   async function selectFiles() {
-    const pdfOnly = currentMode !== "convert";
-    const picked = await window.pywebview.api.pick_files(pdfOnly);
-    window.addExternalFiles(picked);
+    try {
+      if (currentMode === "annotate") {
+        const filePath = await window.pywebview.api.select_annotate_file();
+        if (!filePath) return;
+        const items = await window.pywebview.api.inspect_dropped_paths([filePath]);
+        for (const item of items || []) {
+          if (!queue.some(q => q.path === item.path)) {
+            queue.push({ ...item, status: "Queued" });
+          }
+        }
+        await openAnnotateFile(filePath);
+        return;
+      }
+      const pdfOnly = currentMode !== "convert";
+      const picked = await window.pywebview.api.pick_files(pdfOnly, false);
+      window.addExternalFiles(picked);
+    } catch (err) {
+      showToast(`File selection failed: ${(err && err.message) || err}`);
+    }
   }
 
   document.addEventListener("dragenter", () => document.getElementById("stage").classList.add("drag-active"));
@@ -415,9 +1186,193 @@
       currentMode = btn.dataset.mode;
       document.getElementById("modeTitle").textContent = MODE_CONFIG[currentMode].title;
       document.getElementById("runBtn").textContent = MODE_CONFIG[currentMode].btn;
-      renderControls();
+      document.getElementById("addBtn").textContent = currentMode === "annotate" ? "+ Select File" : "+ Select Files";
+      renderQueue();
     });
   });
+
+  // Annotator toolbar events
+  document.getElementById("prevPageBtn").addEventListener("click", () => {
+    if (annotPageIndex <= 0) return;
+    if (annotFileKind === "txt") {
+      txtPagesByFile[annotPdfPath][annotPageIndex] = document.getElementById("txtPageTextarea").value;
+      annotPageIndex -= 1;
+      renderTxtPage();
+    } else {
+      loadAnnotatorPage(annotPageIndex - 1);
+    }
+  });
+  document.getElementById("nextPageBtn").addEventListener("click", () => {
+    if (annotPageIndex >= annotTotalPages - 1) return;
+    if (annotFileKind === "txt") {
+      txtPagesByFile[annotPdfPath][annotPageIndex] = document.getElementById("txtPageTextarea").value;
+      annotPageIndex += 1;
+      renderTxtPage();
+    } else {
+      loadAnnotatorPage(annotPageIndex + 1);
+    }
+  });
+
+  document.getElementById("txtPageTextarea").addEventListener("input", (e) => {
+    if (!annotPdfPath || annotFileKind !== "txt") return;
+    txtPagesByFile[annotPdfPath][annotPageIndex] = e.target.value;
+    const lineCount = e.target.value === "" ? 0 : e.target.value.split("\n").length;
+    document.getElementById("txtLineCount").textContent = `${lineCount} line${lineCount === 1 ? "" : "s"}`;
+  });
+
+  document.getElementById("addTxtPageBtn").addEventListener("click", () => {
+    if (!annotPdfPath || annotFileKind !== "txt") return;
+    const pages = txtPagesByFile[annotPdfPath] || [""];
+    pages[annotPageIndex] = document.getElementById("txtPageTextarea").value;
+    pages.push("");
+    txtPagesByFile[annotPdfPath] = pages;
+    annotPageIndex = pages.length - 1;
+    renderTxtPage();
+    document.getElementById("txtPageTextarea").focus();
+  });
+
+  document.querySelectorAll("#toolGroup .tool-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      closeInlineEditor();
+      document.querySelectorAll("#toolGroup .tool-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      annotTool = btn.dataset.tool;
+      document.getElementById("annotColor").value = toolColors[annotTool] || "#000000";
+      hoveredTextSpan = null;
+      updateAnnotCursor();
+      renderAnnotOverlay();
+    });
+  });
+
+  document.getElementById("annotColor").addEventListener("input", (e) => {
+    toolColors[annotTool] = e.target.value;
+    if (pendingInline) {
+      pendingInline.colorOverride = true;
+      document.getElementById("inlineTextInput").style.color = e.target.value;
+    }
+  });
+
+  document.getElementById("fontSize").addEventListener("input", () => {
+    if (pendingInline) pendingInline.fontSizeOverride = true;
+  });
+
+  document.getElementById("brushSize").addEventListener("input", (e) => {
+    document.getElementById("brushVal").textContent = `${e.target.value}px`;
+  });
+
+  document.getElementById("undoEditBtn").addEventListener("click", () => {
+    closeInlineEditor();
+    const edits = getCurrentPageEdits();
+    if (!edits.length) return showToast("Nothing to undo on this page.");
+    edits.pop();
+    renderAnnotOverlay();
+  });
+
+  document.getElementById("clearPageEditsBtn").addEventListener("click", () => {
+    closeInlineEditor();
+    if (!annotPdfPath) return;
+    getFileEditsMap(annotPdfPath)[annotPageIndex] = [];
+    renderAnnotOverlay();
+    showToast(`Cleared edits on Page ${annotPageIndex + 1}.`);
+  });
+
+  // Inline text editor box events (prevent canvas pointerdown from stealing focus)
+  const inlineBox = document.getElementById("inlineEditorBox");
+  const inlineInp = document.getElementById("inlineTextInput");
+  const inlineApplyBtn = document.getElementById("inlineApplyBtn");
+
+  inlineBox.addEventListener("pointerdown", (e) => e.stopPropagation());
+  inlineBox.addEventListener("mousedown", (e) => e.stopPropagation());
+  inlineBox.addEventListener("click", (e) => e.stopPropagation());
+
+  inlineApplyBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    commitInlineEditor(true);
+  });
+
+  inlineInp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitInlineEditor(true);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeInlineEditor();
+      renderAnnotOverlay();
+    }
+  });
+
+  inlineInp.addEventListener("blur", (e) => {
+    if (e.relatedTarget && inlineBox.contains(e.relatedTarget)) return;
+    setTimeout(() => {
+      if (pendingInline && document.activeElement !== inlineInp && !inlineBox.contains(document.activeElement)) {
+        commitInlineEditor(false);
+      }
+    }, 80);
+  });
+
+  // Overlay canvas pointer events
+  const overlayCanvas = document.getElementById("pdfOverlayCanvas");
+  overlayCanvas.addEventListener("pointerdown", (e) => {
+    if (!annotPreview) return;
+    if (pendingInline) {
+      commitInlineEditor(false);
+      return;
+    }
+    const [nx, ny] = getNormalizedCanvasCoords(e);
+    if (annotTool === "draw") {
+      isDrawingStroke = true;
+      activeStrokePoints = [[nx, ny]];
+      overlayCanvas.setPointerCapture(e.pointerId);
+      renderAnnotOverlay();
+    } else if (annotTool === "text") {
+      e.preventDefault();
+      openInlineEditor("text", { nx, ny });
+    } else if (annotTool === "replace") {
+      e.preventDefault();
+      const sp = findTextSpanAt(nx, ny);
+      if (sp) openInlineEditor("replace", { span: sp });
+      else showToast("Click directly on a highlighted text region to edit it.");
+    }
+  });
+
+  overlayCanvas.addEventListener("pointermove", (e) => {
+    if (!annotPreview) return;
+    const [nx, ny] = getNormalizedCanvasCoords(e);
+    if (isDrawingStroke) {
+      const last = activeStrokePoints[activeStrokePoints.length - 1];
+      if (!last || Math.hypot(nx - last[0], ny - last[1]) >= 0.002) {
+        activeStrokePoints.push([nx, ny]);
+        renderAnnotOverlay();
+      }
+    } else if (annotTool === "replace" && !pendingInline) {
+      const sp = findTextSpanAt(nx, ny);
+      if (sp !== hoveredTextSpan) {
+        hoveredTextSpan = sp;
+        updateAnnotCursor();
+        renderAnnotOverlay();
+      }
+    }
+  });
+
+  function finishStroke(e) {
+    if (!isDrawingStroke) return;
+    isDrawingStroke = false;
+    if (overlayCanvas.hasPointerCapture(e.pointerId)) {
+      overlayCanvas.releasePointerCapture(e.pointerId);
+    }
+    if (activeStrokePoints.length) {
+      getCurrentPageEdits().push({
+        type: "ink",
+        points: activeStrokePoints,
+        color: document.getElementById("annotColor").value,
+        width: parseFloat(document.getElementById("brushSize").value) || 3,
+      });
+    }
+    activeStrokePoints = [];
+    renderAnnotOverlay();
+  }
+  overlayCanvas.addEventListener("pointerup", finishStroke);
+  overlayCanvas.addEventListener("pointercancel", finishStroke);
 
   document.getElementById("themeBtn").addEventListener("click", () => {
     const root = document.documentElement;
@@ -428,20 +1383,56 @@
 
   document.getElementById("addBtn").addEventListener("click", selectFiles);
   document.getElementById("dropzone").addEventListener("click", selectFiles);
-  document.getElementById("clearBtn").addEventListener("click", () => { queue = []; renderQueue(); });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    queue = [];
+    annotPdfPath = "";
+    annotFileKind = "pdf";
+    annotPreview = null;
+    annotEditsByFile = {};
+    txtPagesByFile = {};
+    closeInlineEditor();
+    renderQueue();
+  });
 
   document.getElementById("runBtn").addEventListener("click", async () => {
     if (!queue.length) return showToast("Select at least one file first.");
+
+    if (currentMode === "annotate") {
+      if (!annotPdfPath) return showToast("Select a PDF or TXT file first.");
+      const runBtn = document.getElementById("runBtn");
+      if (annotFileKind === "txt") {
+        const pages = txtPagesByFile[annotPdfPath] || [""];
+        pages[annotPageIndex] = document.getElementById("txtPageTextarea").value;
+        const baseName = (annotPdfPath.split(/[/\\]/).pop() || "edited.txt").replace(/\.txt$/i, "") + "_edited.txt";
+        runBtn.disabled = true;
+        const res = await window.pywebview.api.save_txt_pages(null, pages, baseName);
+        runBtn.disabled = false;
+        showToast((res && res.message) || (res && res.ok ? `Saved to ${res.output}` : "Failed to save TXT."));
+        return;
+      }
+      if (pendingInline) commitInlineEditor(true);
+      const rawMap = getFileEditsMap(annotPdfPath);
+      const editsByPage = {};
+      for (const pageKey of Object.keys(rawMap)) {
+        const list = rawMap[pageKey] || [];
+        if (!list.length) continue;
+        editsByPage[pageKey] = {
+          inks: list.filter(e => e.type === "ink"),
+          added_texts: list.filter(e => e.type === "text"),
+          replaced_texts: list.filter(e => e.type === "replace"),
+        };
+      }
+      runBtn.disabled = true;
+      const res = await window.pywebview.api.apply_pdf_edits(annotPdfPath, null, editsByPage);
+      runBtn.disabled = false;
+      showToast((res && res.message) || (res && res.ok ? `Saved to ${res.output}` : "Failed to save PDF."));
+      return;
+    }
 
     const options = {};
     if (currentMode === "convert") options.target_ext = document.getElementById("targetExt")?.value || "";
     if (currentMode === "split") options.range = document.getElementById("pageRange")?.value || "";
     if (currentMode === "remove") options.pages = document.getElementById("removePages")?.value || "";
-    if (currentMode === "annotate") {
-      options.action = document.getElementById("annotAction")?.value || "note";
-      options.text = document.getElementById("annotText")?.value || "";
-      options.page = document.getElementById("annotPage")?.value || "1";
-    }
     if (currentMode === "rotate") options.angle = document.getElementById("rotAngle")?.value || "90";
     if (currentMode === "protect" || currentMode === "unlock") {
       options.password = document.getElementById("pdfPwd")?.value || "";
@@ -464,6 +1455,7 @@
   });
 
   renderControls();
+  updateAnnotCursor();
 </script>
 </body>
 </html>
