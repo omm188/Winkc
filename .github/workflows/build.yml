@@ -1,0 +1,52 @@
+name: Build Workbench Studio
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pywebview Pillow pandas pypandoc_binary PyMuPDF pypdf cryptography pdf2docx openpyxl tabulate
+
+      - name: Build WorkbenchStudio.exe
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "WorkbenchStudio" `
+            --icon icon.ico `
+            --add-data "ui.html;." `
+            --collect-all "pypandoc_binary" `
+            --collect-all "webview" `
+            --collect-all "cryptography" `
+            --collect-all "pdf2docx" `
+            desktop_web.py
+
+      - name: Upload unsigned artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench-studio-unsigned
+          path: dist/WorkbenchStudio.exe
+          if-no-files-found: error

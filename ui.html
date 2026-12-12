@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Workbench Studio</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg-app: #0f1115;
+    --bg-sidebar: #14171d;
+    --bg-card: #181c23;
+    --bg-hover: #212630;
+    --border: #262c36;
+    --text-main: #f1f3f5;
+    --text-muted: #8b94a5;
+    --accent: #ff5a36;
+    --accent-hover: #ff7050;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  :root[data-theme="light"] {
+    --bg-app: #f4f6f9;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-hover: #f0f3f8;
+    --border: #e1e5ed;
+    --text-main: #14171d;
+    --text-muted: #646e80;
+    --accent: #e04826;
+    --accent-hover: #f25533;
+    --shadow: 0 10px 28px rgba(16, 24, 40, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Sidebar */
+  aside {
+    width: 230px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .brand { padding: 0 10px 14px; }
+  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.6px; }
+  .brand span { font-size: 11px; color: var(--text-muted); }
+
+  .nav-section {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: var(--text-muted);
+    padding: 10px 10px 3px;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+  .nav-btn.active {
+    background: var(--bg-hover);
+    color: var(--text-main);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .theme-toggle {
+    margin-top: auto;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .theme-toggle:hover { background: var(--bg-hover); }
+
+  /* Main Area */
+  main {
+    flex: 1;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .topbar, .actionbar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .topbar h2 { font-size: 15px; font-weight: 600; }
+  .btn-group { display: flex; gap: 8px; }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-hover); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    padding: 9px 18px;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Workspace Card */
+  .stage {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+  .stage.drag-active { border-color: var(--accent); }
+
+  .dropzone {
+    flex: 1;
+    margin: 18px;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dropzone:hover, .stage.drag-active .dropzone {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+  .dropzone svg { width: 36px; height: 36px; stroke: var(--accent); }
+  .dropzone p { font-size: 14px; font-weight: 600; }
+  .dropzone span { font-size: 12px; color: var(--text-muted); }
+
+  /* Queue Table */
+  .table-wrap { flex: 1; overflow-y: auto; display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: var(--bg-hover); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 90, 54, 0.14);
+    color: var(--accent);
+  }
+  .mono { font-family: "Consolas", monospace; color: var(--text-muted); font-size: 12px; }
+
+  /* Controls */
+  .controls { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+  select, input {
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  /* Toast Banner */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    color: var(--text-main);
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    transform: translateY(120%);
+    opacity: 0;
+    transition: all 0.25s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <h1>WORKBENCH</h1>
+    <span>Zero-Storage Local Studio</span>
+  </div>
+
+  <div class="nav-section">CONVERSION</div>
+  <button class="nav-btn active" data-mode="convert">Universal Convert</button>
+
+  <div class="nav-section">PDF ORGANIZE & EDIT</div>
+  <button class="nav-btn" data-mode="merge">Merge PDFs</button>
+  <button class="nav-btn" data-mode="split">Split PDF</button>
+  <button class="nav-btn" data-mode="remove">Remove Pages</button>
+  <button class="nav-btn" data-mode="annotate">Annotate / Edit</button>
+  <button class="nav-btn" data-mode="rotate">Rotate PDF</button>
+  <button class="nav-btn" data-mode="compress">Compress PDF</button>
+
+  <div class="nav-section">PDF SECURITY</div>
+  <button class="nav-btn" data-mode="protect">Protect PDF</button>
+  <button class="nav-btn" data-mode="unlock">Unlock PDF</button>
+
+  <button class="theme-toggle" id="themeBtn">Switch to Light Theme</button>
+</aside>
+
+<main>
+  <div class="topbar">
+    <h2 id="modeTitle">Universal File Conversion (PDF, Word, Images, Data)</h2>
+    <div class="btn-group">
+      <button class="btn" id="addBtn">+ Select Files</button>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="dropzone" id="dropzone">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <p>Drag & drop files here or click to browse</p>
+      <span>All files process in memory — zero data saved by this app</span>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Format</th>
+            <th>Size</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="queueBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actionbar">
+    <div class="controls" id="controlsArea"></div>
+    <button class="btn btn-primary" id="runBtn">Export Converted...</button>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentMode = "convert";
+  let queue = [];
+
+  const MODE_CONFIG = {
+    convert:  { title: "Universal File Conversion (PDF, Word, Images, Data)", btn: "Export Converted..." },
+    merge:    { title: "Merge PDF Documents",       btn: "Save Merged PDF..." },
+    split:    { title: "Split PDF Pages",           btn: "Export Split Pages..." },
+    remove:   { title: "Remove PDF Pages",          btn: "Export Trimmed PDF..." },
+    annotate: { title: "Annotate & Edit PDF",       btn: "Export Edited PDF..." },
+    rotate:   { title: "Rotate PDF Pages",          btn: "Export Rotated..." },
+    compress: { title: "Compress PDF Size",         btn: "Export Compressed..." },
+    protect:  { title: "Protect PDF (AES-256)",     btn: "Export Protected..." },
+    unlock:   { title: "Unlock Encrypted PDF",      btn: "Export Unlocked..." },
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3500);
+  }
+
+  function renderControls() {
+    const area = document.getElementById("controlsArea");
+    if (currentMode === "convert") {
+      const targets = queue.length ? queue[0].targets : [];
+      const opts = targets.map(t => `<option value="${t}">${t.toUpperCase()}</option>`).join("");
+      area.innerHTML = `<label>Target Format:</label><select id="targetExt">${opts || "<option value=''>Add a file first</option>"}</select>`;
+    } else if (currentMode === "merge") {
+      area.innerHTML = `<span style="color:var(--text-muted)">Combines queued PDFs in order into a single file.</span>`;
+    } else if (currentMode === "split") {
+      area.innerHTML = `<label>Page Range:</label><input id="pageRange" placeholder="e.g. 1-3 (blank = all)" />`;
+    } else if (currentMode === "remove") {
+      area.innerHTML = `<label>Pages to Delete:</label><input id="removePages" placeholder="e.g. 2, 4-6" style="width:170px" />`;
+    } else if (currentMode === "annotate") {
+      area.innerHTML = `
+        <select id="annotAction">
+          <option value="note">Add Note Box</option>
+          <option value="highlight">Highlight Text</option>
+          <option value="redact">Redact Text</option>
+        </select>
+        <input id="annotText" placeholder="Note or search phrase..." style="width:210px" />
+        <input id="annotPage" placeholder="Page (e.g. 1 or all)" value="1" style="width:115px" />
+      `;
+    } else if (currentMode === "rotate") {
+      area.innerHTML = `<label>Angle:</label><select id="rotAngle"><option value="90">90° Clockwise</option><option value="180">180°</option><option value="270">90° Counter-Clockwise</option></select>`;
+    } else if (currentMode === "compress") {
+      area.innerHTML = `<span style="color:var(--text-muted)">Lossless stream deflation in memory.</span>`;
+    } else if (currentMode === "protect" || currentMode === "unlock") {
+      area.innerHTML = `<label>Password:</label><input id="pdfPwd" type="password" placeholder="Enter password..." />`;
+    }
+  }
+
+  function renderQueue() {
+    const dz = document.getElementById("dropzone");
+    const tw = document.getElementById("tableWrap");
+    const tbody = document.getElementById("queueBody");
+
+    if (!queue.length) {
+      dz.style.display = "flex";
+      tw.style.display = "none";
+      tbody.innerHTML = "";
+    } else {
+      dz.style.display = "none";
+      tw.style.display = "block";
+      tbody.innerHTML = queue.map(f => `
+        <tr>
+          <td>${f.name}</td>
+          <td><span class="pill">${f.ext}</span></td>
+          <td class="mono">${f.size}</td>
+          <td class="mono">${f.status || "Queued"}</td>
+        </tr>
+      `).join("");
+    }
+    renderControls();
+  }
+
+  window.addExternalFiles = function(items) {
+    document.getElementById("stage").classList.remove("drag-active");
+    const pdfOnly = currentMode !== "convert";
+    for (const item of items) {
+      if (pdfOnly && item.ext !== "PDF") continue;
+      if (!queue.some(q => q.path === item.path)) {
+        queue.push({ ...item, status: "Queued" });
+      }
+    }
+    renderQueue();
+  };
+
+  async function selectFiles() {
+    const pdfOnly = currentMode !== "convert";
+    const picked = await window.pywebview.api.pick_files(pdfOnly);
+    window.addExternalFiles(picked);
+  }
+
+  document.addEventListener("dragenter", () => document.getElementById("stage").classList.add("drag-active"));
+  document.addEventListener("dragleave", (e) => {
+    if (e.relatedTarget === null) document.getElementById("stage").classList.remove("drag-active");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMode = btn.dataset.mode;
+      document.getElementById("modeTitle").textContent = MODE_CONFIG[currentMode].title;
+      document.getElementById("runBtn").textContent = MODE_CONFIG[currentMode].btn;
+      renderControls();
+    });
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const isDark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").textContent = isDark ? "Switch to Dark Theme" : "Switch to Light Theme";
+  });
+
+  document.getElementById("addBtn").addEventListener("click", selectFiles);
+  document.getElementById("dropzone").addEventListener("click", selectFiles);
+  document.getElementById("clearBtn").addEventListener("click", () => { queue = []; renderQueue(); });
+
+  document.getElementById("runBtn").addEventListener("click", async () => {
+    if (!queue.length) return showToast("Select at least one file first.");
+
+    const options = {};
+    if (currentMode === "convert") options.target_ext = document.getElementById("targetExt")?.value || "";
+    if (currentMode === "split") options.range = document.getElementById("pageRange")?.value || "";
+    if (currentMode === "remove") options.pages = document.getElementById("removePages")?.value || "";
+    if (currentMode === "annotate") {
+      options.action = document.getElementById("annotAction")?.value || "note";
+      options.text = document.getElementById("annotText")?.value || "";
+      options.page = document.getElementById("annotPage")?.value || "1";
+    }
+    if (currentMode === "rotate") options.angle = document.getElementById("rotAngle")?.value || "90";
+    if (currentMode === "protect" || currentMode === "unlock") {
+      options.password = document.getElementById("pdfPwd")?.value || "";
+    }
+
+    const runBtn = document.getElementById("runBtn");
+    runBtn.disabled = true;
+    const res = await window.pywebview.api.run_job(currentMode, queue.map(q => q.path), options);
+    runBtn.disabled = false;
+
+    if (document.getElementById("pdfPwd")) document.getElementById("pdfPwd").value = "";
+    if (res.statuses) {
+      res.statuses.forEach(s => {
+        const match = queue.find(q => q.path === s.path);
+        if (match) match.status = s.status;
+      });
+      renderQueue();
+    }
+    showToast(res.message);
+  });
+
+  renderControls();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Virtual environments & local caches
+.venv/
+.pip_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build & release artifacts
+release/
+build/
+dist/
+*.spec
+
+# Local output folders
+output/
+history/
+
+# Certificates, signing keys & secrets
+*.pfx
+*.cer
+*.p12
+*.key
+.env
