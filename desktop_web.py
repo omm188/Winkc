@@ -44,6 +44,13 @@ def _parse_semver(version_str: str) -> tuple[int, ...]:
     return tuple(nums)
 
 
+def _theme_config_path() -> Path:
+    """Resolve user theme config path in %APPDATA%\\Winkc\\theme.json."""
+    appdata = os.environ.get("APPDATA")
+    base = Path(appdata) if appdata else (Path.home() / "AppData" / "Roaming")
+    return base / "Winkc" / "theme.json"
+
+
 def get_resource_path(relative_path: str) -> Path:
     """Resolve bundled asset paths both in dev mode and inside a PyInstaller executable."""
     base_path = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
@@ -184,6 +191,25 @@ class WorkbenchApi:
 
     def get_app_version(self) -> str:
         return APP_VERSION
+
+    def load_theme_prefs(self) -> dict:
+        cfg = _theme_config_path()
+        try:
+            if not cfg.is_file():
+                return {"ok": True, "prefs": None}
+            data = json.loads(cfg.read_text(encoding="utf-8"))
+            return {"ok": True, "prefs": data if isinstance(data, dict) else None}
+        except Exception as exc:
+            return {"ok": False, "prefs": None, "error": str(exc)}
+
+    def save_theme_prefs(self, prefs: dict) -> dict:
+        cfg = _theme_config_path()
+        try:
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            cfg.write_text(json.dumps(prefs or {}, indent=2), encoding="utf-8")
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
 
     def check_for_updates(self) -> dict:
         url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
