@@ -885,6 +885,26 @@
     z-index: 60;
   }
   .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .top-status-toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-18px);
+    background: var(--bg-card);
+    border: 1px solid var(--accent-primary);
+    color: var(--text-primary);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .top-status-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .spinner {
     display: inline-block;
     width: 12px;
@@ -1021,9 +1041,9 @@
       </svg>
       <span id="themeActiveLabel">Auto</span>
     </button>
-    <button class="update-btn" id="topUpdateBtn" type="button" title="Check and install latest GitHub release">
+    <button class="update-btn update-trigger" id="topUpdateBtn" type="button" title="Check and install latest GitHub release">
       <span id="topUpdateLabel">&#8635; Update</span>
-      <span class="ver-pill" id="topVersionPill">v1.2.0</span>
+      <span class="ver-pill" id="topVersionPill">v1.3.1</span>
     </button>
   </div>
 </header>
@@ -1079,7 +1099,7 @@
     <span id="updateBannerMsg">A new version of Winkc is available!</span>
   </div>
   <div class="btn-group">
-    <button class="btn btn-primary" id="bannerUpdateBtn" style="padding:6px 12px; font-size:12px;">Update &amp; Restart</button>
+    <button class="btn btn-primary update-trigger" id="bannerUpdateBtn" type="button" style="padding:6px 12px; font-size:12px;">Update &amp; Restart</button>
     <button class="btn" id="bannerDismissBtn" style="padding:6px 10px; font-size:12px;">Dismiss</button>
   </div>
 </div>
@@ -1262,6 +1282,7 @@
   </section>
 </div>
 
+<div class="top-status-toast" id="updateStatusToast" role="status" aria-live="polite"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1313,6 +1334,16 @@
   let pendingUpdateUrl = "";
   let latestRemoteVersion = "";
   let updateAutoChecked = false;
+
+  let topToastTimer = null;
+  function showTopUpdateToast(msg) {
+    const el = document.getElementById("updateStatusToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (topToastTimer) clearTimeout(topToastTimer);
+    topToastTimer = setTimeout(() => el.classList.remove("show"), 4500);
+  }
 
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -2116,7 +2147,7 @@
       }
       if (!silent) {
         if (res && res.error) showToast(`Update check failed: ${res.error}`);
-        else showToast(`Winkc ${(res && res.current_version) || "v1.2.0"} is up to date.`);
+        else showToast(`Winkc ${(res && res.current_version) || "v1.3.1"} is up to date.`);
       }
       return res;
     } catch (err) {
@@ -2130,26 +2161,109 @@
     }
   }
 
-  async function triggerSelfUpdate() {
+  let updateInProgress = false;
+
+  function setUpdateTriggerText(triggerBtn, text, spinning = false) {
+    const target = triggerBtn.id === "topUpdateBtn"
+      ? (document.getElementById("topUpdateLabel") || triggerBtn)
+      : triggerBtn;
+    if (spinning) {
+      target.innerHTML = `<span class="spinner"></span> ${text}`;
+    } else {
+      target.textContent = text;
+    }
+  }
+
+  function restoreUpdateButtons() {
     const topBtn = document.getElementById("topUpdateBtn");
     const topLabel = document.getElementById("topUpdateLabel");
     const bannerBtn = document.getElementById("bannerUpdateBtn");
-    topBtn.disabled = true;
-    bannerBtn.disabled = true;
-    topLabel.innerHTML = `<span class="spinner"></span> Downloading latest Winkc.exe...`;
-    bannerBtn.innerHTML = `<span class="spinner"></span> Downloading latest Winkc.exe...`;
-    try {
-      const res = await window.pywebview.api.perform_self_update(pendingUpdateUrl || null);
-      if (res && !res.ok) showToast(res.message || "Update could not be applied.");
-    } catch (err) {
-      showToast(`Update failed: ${(err && err.message) || err}`);
-    } finally {
-      topBtn.disabled = false;
-      bannerBtn.disabled = false;
+    if (topBtn) topBtn.disabled = false;
+    if (bannerBtn) bannerBtn.disabled = false;
+    if (topLabel) {
       topLabel.textContent = latestRemoteVersion ? `↻ Update to ${latestRemoteVersion}` : "↻ Update";
+    }
+    if (bannerBtn) {
       bannerBtn.textContent = "Update & Restart";
     }
   }
+
+  async function handleDelegatedUpdateClick(triggerBtn) {
+    if (updateInProgress) return;
+    updateInProgress = true;
+    const topBtn = document.getElementById("topUpdateBtn");
+    const bannerBtn = document.getElementById("bannerUpdateBtn");
+    if (topBtn) topBtn.disabled = true;
+    if (bannerBtn) bannerBtn.disabled = true;
+
+    setUpdateTriggerText(triggerBtn, "Checking for updates...", true);
+    showTopUpdateToast("Checking for updates...");
+
+    if (!(window.pywebview && window.pywebview.api)) {
+      showTopUpdateToast("Initializing backend, try again in 1 second");
+      showToast("Initializing backend, try again in 1 second");
+      restoreUpdateButtons();
+      updateInProgress = false;
+      return;
+    }
+
+    try {
+      const info = await window.pywebview.api.check_for_updates();
+      if (info && info.current_version) {
+        const pill = document.getElementById("topVersionPill");
+        if (pill) pill.textContent = info.current_version;
+      }
+
+      if (info && info.error) {
+        const errText = `Update check failed: ${info.error}`;
+        showTopUpdateToast(errText);
+        showToast(errText);
+        restoreUpdateButtons();
+        return;
+      }
+
+      if (info && (info.update_available || (info.update_available === undefined && info.download_url))) {
+        const targetVer = info.latest_version || latestRemoteVersion || "latest";
+        latestRemoteVersion = info.latest_version || latestRemoteVersion;
+        pendingUpdateUrl = info.download_url || pendingUpdateUrl || "";
+        setUpdateTriggerText(triggerBtn, `Installing ${targetVer}...`, true);
+        showTopUpdateToast(`Installing ${targetVer}...`);
+
+        const res = await window.pywebview.api.perform_self_update(info.download_url || "");
+        if (res && !res.ok) {
+          const msg = res.message || "Update could not be applied.";
+          showTopUpdateToast(msg);
+          showToast(msg);
+          document.getElementById("updateBannerMsg").textContent = msg;
+          document.getElementById("updateBanner").style.display = "flex";
+          restoreUpdateButtons();
+        }
+        return;
+      }
+
+      const curVer = (info && info.current_version) || "v1.3.1";
+      const upToDateMsg = `Already up to date (${curVer})`;
+      showTopUpdateToast(upToDateMsg);
+      showToast(upToDateMsg);
+      if (topBtn) topBtn.classList.remove("has-update");
+      latestRemoteVersion = "";
+      restoreUpdateButtons();
+    } catch (err) {
+      const errMsg = (err && err.message) || String(err);
+      showTopUpdateToast(`Update JS Error: ${errMsg}`);
+      alert("Update JS Error: " + errMsg);
+      restoreUpdateButtons();
+    } finally {
+      updateInProgress = false;
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("#topUpdateBtn, #bannerUpdateBtn, #update-btn, .update-trigger");
+    if (!trigger) return;
+    e.preventDefault();
+    handleDelegatedUpdateClick(trigger);
+  });
 
   function scheduleSilentUpdateCheck() {
     if (updateAutoChecked) return;
@@ -2315,8 +2429,6 @@
 
   syncThemeUI();
 
-  document.getElementById("topUpdateBtn").addEventListener("click", triggerSelfUpdate);
-  document.getElementById("bannerUpdateBtn").addEventListener("click", triggerSelfUpdate);
   document.getElementById("bannerDismissBtn").addEventListener("click", () => {
     document.getElementById("updateBanner").style.display = "none";
   });

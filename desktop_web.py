@@ -1,10 +1,12 @@
 import io
 import os
 import re
+import ssl
 import sys
 import json
 import base64
 import shutil
+import zipfile
 import tempfile
 import traceback
 import subprocess
@@ -22,7 +24,7 @@ from pypdf import PdfReader, PdfWriter
 from pdf2docx import Converter as PdfToDocxConverter
 
 
-APP_VERSION = "v1.2.0"
+APP_VERSION = "v1.3.1"
 GITHUB_REPO = "omm188/Winkc"
 
 
@@ -211,6 +213,14 @@ class WorkbenchApi:
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
+    def _urlopen_ssl(self, req: urllib.request.Request, timeout: int = 6):
+        try:
+            ctx = ssl.create_default_context()
+            return urllib.request.urlopen(req, timeout=timeout, context=ctx)
+        except Exception:
+            unverified = ssl._create_unverified_context()
+            return urllib.request.urlopen(req, timeout=timeout, context=unverified)
+
     def check_for_updates(self) -> dict:
         url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
         req = urllib.request.Request(
@@ -221,7 +231,7 @@ class WorkbenchApi:
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=6) as resp:
+            with self._urlopen_ssl(req, timeout=6) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             latest_version = str(data.get("tag_name", "")).strip()
             download_url = ""
@@ -246,32 +256,92 @@ class WorkbenchApi:
                 "error": str(exc),
             }
 
-    def perform_self_update(self, download_url: str | None = None) -> dict:
-        if not download_url:
-            info = self.check_for_updates()
-            if info.get("error"):
-                return {"ok": False, "message": f"Update check failed: {info['error']}"}
-            download_url = info.get("download_url", "")
-            if not download_url:
-                return {"ok": False, "message": "No Winkc.exe binary found in the latest GitHub release."}
-
-        if not getattr(sys, "frozen", False):
-            return {
-                "ok": False,
-                "source_mode": True,
-                "message": "Running in live Python source mode—pull latest git changes instead of replacing python.exe.",
-            }
-        if not str(download_url).startswith("https://"):
-            return {"ok": False, "message": "Invalid Winkc.exe download URL."}
-
-        tmp_dir = tempfile.gettempdir()
-        staged_exe = os.path.join(tmp_dir, "Winkc_latest.exe")
-        updater_bat = os.path.join(tmp_dir, "winkc_update_swap.bat")
-        current_exe = os.path.abspath(sys.executable)
-
+    def perform_self_update(self, download_url: str = "") -> dict:
         try:
+            is_frozen = getattr(sys, "frozen", False)
+            tmp_dir = tempfile.gettempdir()
+            updater_vbs = os.path.join(tmp_dir, "winkc_run_hidden.vbs")
+            vbs_script = (
+                'Set WshShell = CreateObject("WScript.Shell")\r\n'
+                'cmd = """" & WScript.Arguments(0) & """"\r\n'
+                'For i = 1 To WScript.Arguments.Count - 1\r\n'
+                '    cmd = cmd & " """ & WScript.Arguments(i) & """"\r\n'
+                'Next\r\n'
+                'WshShell.Run cmd, 0, False\r\n'
+                'CreateObject("Scripting.FileSystemObject").DeleteFile WScript.ScriptFullName\r\n'
+            )
+
+            # Branch A: Running from Python source (Winkc.bat / pythonw.exe)
+            if not is_frozen:
+                app_dir = os.path.dirname(os.path.abspath(__file__))
+                git_updated = False
+                if os.path.isdir(os.path.join(app_dir, ".git")) and shutil.which("git"):
+                    fetch = subprocess.run(
+                        ["git", "-C", app_dir, "fetch", "origin", "main"],
+                        capture_output=True,
+                        text=True,
+                    )
+                    if fetch.returncode == 0:
+                        reset = subprocess.run(
+                            ["git", "-C", app_dir, "reset", "--hard", "origin/main"],
+                            capture_output=True,
+                            text=True,
+                        )
+                        if reset.returncode == 0:
+                            git_updated = True
+
+                if not git_updated:
+                    zip_url = f"https://github.com/{GITHUB_REPO}/archive/refs/heads/main.zip"
+                    req = urllib.request.Request(zip_url, headers={"User-Agent": "Winkc-Updater"})
+                    with tempfile.TemporaryDirectory() as ztmp:
+                        zip_path = os.path.join(ztmp, "main.zip")
+                        with self._urlopen_ssl(req, timeout=60) as resp, open(zip_path, "wb") as zf_out:
+                            while True:
+                                chunk = resp.read(65536)
+                                if not chunk:
+                                    break
+                                zf_out.write(chunk)
+                        with zipfile.ZipFile(zip_path, "r") as zf:
+                            for member in zf.namelist():
+                                base_name = os.path.basename(member)
+                                if base_name in ("desktop_web.py", "ui.html") and not member.endswith("/"):
+                                    with zf.open(member) as src_f, open(os.path.join(app_dir, base_name), "wb") as dst_f:
+                                        shutil.copyfileobj(src_f, dst_f)
+
+                bat_launcher = os.path.join(app_dir, "Winkc.bat")
+                restart_bat = os.path.join(tmp_dir, "winkc_restart_bat.bat")
+                bat_script = (
+                    "@echo off\r\n"
+                    "timeout /t 1 /nobreak >nul\r\n"
+                    'explorer.exe "%~1"\r\n'
+                    'del "%~f0" >nul 2>&1\r\n'
+                    "exit\r\n"
+                )
+                with open(restart_bat, "w", encoding="utf-8") as bf:
+                    bf.write(bat_script)
+                with open(updater_vbs, "w", encoding="utf-8") as vf:
+                    vf.write(vbs_script)
+                subprocess.Popen(["wscript.exe", updater_vbs, restart_bat, bat_launcher], close_fds=True)
+                os._exit(0)
+
+            # Branch B: Frozen compiled Winkc.exe
+            if not download_url:
+                info = self.check_for_updates()
+                if info.get("error"):
+                    return {"ok": False, "message": f"Update check failed: {info['error']}"}
+                download_url = info.get("download_url", "")
+                if not download_url:
+                    return {"ok": False, "message": "No Winkc.exe binary found in the latest GitHub release."}
+
+            if not str(download_url).startswith("https://"):
+                return {"ok": False, "message": "Invalid Winkc.exe download URL."}
+
+            staged_exe = os.path.join(tmp_dir, "Winkc_latest.exe")
+            updater_bat = os.path.join(tmp_dir, "winkc_update_swap.bat")
+            current_exe = os.path.abspath(sys.executable)
+
             req = urllib.request.Request(download_url, headers={"User-Agent": "Winkc-Updater"})
-            with urllib.request.urlopen(req, timeout=60) as resp, open(staged_exe, "wb") as fh:
+            with self._urlopen_ssl(req, timeout=60) as resp, open(staged_exe, "wb") as fh:
                 while True:
                     chunk = resp.read(65536)
                     if not chunk:
@@ -295,22 +365,24 @@ class WorkbenchApi:
                 "    goto retry\r\n"
                 ")\r\n"
                 'move /y "%~2" "%~1" >nul\r\n'
-                'start "" "%~1"\r\n'
-                'del "%~f0"\r\n'
+                'explorer.exe "%~1"\r\n'
+                'del "%~f0" >nul 2>&1\r\n'
+                "exit\r\n"
             )
             with open(updater_bat, "w", encoding="utf-8") as bf:
                 bf.write(bat_script)
+            with open(updater_vbs, "w", encoding="utf-8") as vf:
+                vf.write(vbs_script)
 
-            subprocess.Popen(
-                ["cmd.exe", "/c", updater_bat, current_exe, staged_exe],
-                creationflags=subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS,
-                close_fds=True,
-            )
+            subprocess.Popen(["wscript.exe", updater_vbs, updater_bat, current_exe, staged_exe], close_fds=True)
             os._exit(0)
         except Exception as exc:
             print(f"[Winkc] perform_self_update failed: {exc}", file=sys.stderr, flush=True)
             traceback.print_exc(file=sys.stderr)
-            return {"ok": False, "message": f"Update failed: {exc}"}
+            return {"ok": False, "message": str(exc)}
+
+    def update_app(self, download_url: str = "") -> dict:
+        return self.perform_self_update(download_url)
 
     def download_and_install_update(self, download_url: str) -> dict:
         return self.perform_self_update(download_url)
