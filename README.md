@@ -15,6 +15,8 @@
 
 ## Direct Download
 
+![Winkc Tool Hub](docs/hub-preview.png)
+
 > **[Download Latest `Winkc.exe` from GitHub Releases →](https://github.com/omm188/Winkc/releases/latest)**  
 > Portable single-file Windows executable (`Winkc.exe`) — **zero installation and zero Python setup required.**
 
